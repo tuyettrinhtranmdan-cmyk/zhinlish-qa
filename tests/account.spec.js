@@ -116,3 +116,25 @@ test('TC-95 an old tab does not undo progress from a newer tab', async ({ page, 
   expect(db.states[1].best['g:conj'].n).toBe(1);
   expect(Object.keys(db.states[1].cards)).toHaveLength(2);
 });
+
+for (const [name, url] of [['account', '**/auth/me'], ['progress', '**/state']]) {
+  test(`TC-104 a failed ${name} request offers a retry and keeps the goals (BUG-32)`, async ({ page }) => {
+    const db = await mockApi(page, { 1: progress() });
+    await page.goto('/login');
+    await page.evaluate((t) => localStorage.setItem('bloom-token', t), token(1));
+    const fail = (r) => answerError(r);
+    await page.route(url, fail);
+    await page.goto('/');
+    const retry = page.getByRole('button', { name: 'Thử lại' });
+    await expect(retry).toBeVisible();
+    await expect(page).not.toHaveURL(/\/(login|onboarding)/);
+
+    await page.unroute(url, fail);
+    await retry.click();
+    await expect(page.getByText(/^Kho từ đã phủ \(2\//)).toBeVisible();
+    expect(db.states[1].profile).toMatchObject({ onboarded: true, target: 8 });
+  });
+}
+function answerError(route) {
+  return route.fulfill({ status: 500, headers: cors, json: route.request().method() === 'OPTIONS' ? {} : { detail: 'mocked' } });
+}
