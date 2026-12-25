@@ -32,7 +32,7 @@ const B = 'https://bloomenglish.vercel.app';
   });
   await run('UI-45', async () => {
     await go(d, '/ai'); await d.getByRole('button', { name: 'Phân biệt affect và effect' }).click(); await d.getByText('Còn', { exact: false }).first().waitFor().catch(() => {});
-    await d.getByRole('button', { name: 'Gửi' }).waitFor({ timeout: 90000 }); const s = await d.locator('.bubble.bot').last().innerText(); console.log('RAW SYMBOLS', JSON.stringify(s.match(/.{0,20}(\*|~~|__).{0,20}/g)), s.length); await shot(d, 'UI-46');
+    await d.getByRole('button', { name: 'Gửi', exact: true }).waitFor({ timeout: 90000 }); const s = await d.locator('.bubble.bot').last().innerText(); console.log('RAW SYMBOLS', JSON.stringify(s.match(/.{0,20}(\*|~~|__).{0,20}/g)), s.length); await shot(d, 'UI-46');
     await d.setViewportSize({ width: 500, height: 900 }); await shot(d, 'UI-45'); await d.setViewportSize({ width: 1366, height: 768 });
   });
   for (const [g, id] of [[p, 'UI-63'], [d, 'UI-64']]) await run(id, async () => { await go(g, '/settings'); await g.getByRole('button', { name: 'Tối' }).click(); await g.waitForTimeout(800); await go(g, '/khong-ton-tai'); await shot(g, id); });
