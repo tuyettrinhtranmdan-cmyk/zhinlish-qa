@@ -8,9 +8,9 @@ Manual and automated testing of [Zhinlish](https://bloomenglish.vercel.app), an 
 |---|---|
 | **Live demo** | https://bloomenglish.vercel.app (click "Dùng thử ngay" to try it without an account) |
 | **Test plan** | [Scope, approach, risks and exit criteria](test-plan/README.md) |
-| **Test cases** | [162 cases, 71 with screenshots](test-cases/README.md) ([Excel](test-cases/Zhinlish_Test_Cases.xlsx)) |
-| **Automation** | [63 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
-| **Bug reports** | [27 bugs](bug-reports/README.md) |
+| **Test cases** | [164 cases, 71 with screenshots](test-cases/README.md) ([Excel](test-cases/Zhinlish_Test_Cases.xlsx)) |
+| **Automation** | [65 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
+| **Bug reports** | [29 bugs](bug-reports/README.md) |
 | **Test results** | [Test report](test-report/README.md); latest HTML report in the [playwright-report branch](../../tree/playwright-report) |
 
 The demo runs on a free server, so the first page can take about a minute.
@@ -19,18 +19,18 @@ The demo runs on a free server, so the first page can take about a minute.
 
 | Group | Tests |
 |---|---|
-| Regular checks | 62 |
+| Regular checks | 64 |
 | Real login, needs a test account | 1 |
-| **Total** | **63** |
+| **Total** | **65** |
 
-The 63 tests cover **51 of 91 functional test cases (56%)**, and 26 of 45 high-priority ones (58%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code.
+The 65 tests cover **53 of 93 functional test cases (57%)**, and 27 of 46 high-priority ones (59%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code.
 
 <details><summary>Automated cases by area</summary>
 
 | Area | Automated | All functional cases |
 |---|---|---|
 | Login | 10 | 10 |
-| Register | 3 | 7 |
+| Register | 4 | 8 |
 | Guest | 10 | 10 |
 | Access | 3 | 3 |
 | General | 5 | 5 |
@@ -40,7 +40,7 @@ The 63 tests cover **51 of 91 functional test cases (56%)**, and 26 of 45 high-p
 | Notebook | 5 | 8 |
 | AI Studio | 0 | 3 |
 | Garden | 0 | 4 |
-| Settings | 0 | 2 |
+| Settings | 1 | 3 |
 | Tests | 2 | 4 |
 | Navigation | 3 | 5 |
 | Account | 4 | 10 |

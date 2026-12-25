@@ -3,7 +3,7 @@
 Excel version with the same content: [Zhinlish_Test_Cases.xlsx](Zhinlish_Test_Cases.xlsx). Results are from the second round on 25 Dec 2026, after the bug fixes. The Bug column shows which bug the case found in the first round.
 
 - [UI cases](#ui-cases): 71 screens, each with a screenshot. Pictures of the problems are in the [bug reports](../bug-reports/README.md). UI-56 to UI-58 show the iPhone before the fixes and need a new check.
-- [Functional cases](#functional-cases): 91 cases.
+- [Functional cases](#functional-cases): 93 cases.
 
 ## UI cases
 
@@ -172,7 +172,9 @@ Excel version with the same content: [Zhinlish_Test_Cases.xlsx](Zhinlish_Test_Ca
 | TC-85 | Tests | Functional | Medium | Score of each part in a mock test | 1. In Listening part 1, give 9 right answers and 1 wrong answer<br>2. Submit and read the "Part 1" button | The button shows the number of right answers: 9/10 | Passed | BUG-22 | Yes |
 | TC-86 | Tests | Usability | Low | Very short text in mock writing | Write 18 words in Task 1 and 12 words in Task 2, then try to submit | The text is accepted, or the app says why it cannot be sent | Passed | BUG-23 | Yes |
 | TC-87 | Notebook | Functional | High | First word of a new user | 1. Start as a new guest, with an empty notebook<br>2. Search for "qtestword", type a meaning and save | The word is saved and "Sổ của tôi" shows 1 | Passed | BUG-24 | Yes |
-| TC-88 | Account | Functional | High | New account after another session expired | 1. Log in as user A, who has saved words<br>2. Let the session of A expire<br>3. Create user B in the same browser | User B starts with no words and sees the goal page | Passed | BUG-25 | Yes |
-| TC-89 | Account | Functional | High | New account while another account is signed in | 1. Log in as user A, who has saved words<br>2. Open /register in the same browser and create user B | User B starts with no words; user A keeps all words | Passed | BUG-25 | Yes |
-| TC-90 | Account | Security | Medium | AI chat after log out | 1. Log in and have a chat in AI Studio<br>2. Log out | The chat is removed from the browser | Passed | BUG-26 | Yes |
-| TC-91 | Account | Functional | High | First login on a new device in English | 1. Set the app to English in a new browser<br>2. Log in to an account with target band 8.0 | The target stays 8.0 and the goal page is not shown | Passed | BUG-27 | Yes |
+| TC-88 | Account | Functional | High | New account after another session expired | 1. Log in as user A, who has saved words<br>2. Let the session of A expire<br>3. Create user B in the same browser | User B starts with no words and sees the goal page | Passed | BUG-27 | Yes |
+| TC-89 | Account | Functional | High | New account while another account is signed in | 1. Log in as user A, who has saved words<br>2. Open /register in the same browser and create user B | User B starts with no words; user A keeps all words | Passed | BUG-27 | Yes |
+| TC-90 | Account | Security | Medium | AI chat after log out | 1. Log in and have a chat in AI Studio<br>2. Log out | The chat is removed from the browser | Passed | BUG-28 | Yes |
+| TC-91 | Account | Functional | High | First login on a new device in English | 1. Set the app to English in a new browser<br>2. Log in to an account with target band 8.0 | The target stays 8.0 and the goal page is not shown | Passed | BUG-29 | Yes |
+| TC-92 | Settings | Accessibility | Medium | Keyboard focus in a pop-up | 1. Open /settings and open "Giọng đọc tiếng Anh" with the keyboard<br>2. Press Tab 12 times, then Shift+Tab 12 times<br>3. Press Escape | Focus stays in the pop-up, then goes back to the row that opened it | Passed | BUG-25 | Yes |
+| TC-93 | Register | Negative | High | The two passwords are not the same | 1. Fill in the form and leave the second password empty<br>2. Enter a different second password<br>3. Enter the same password | 1 and 2. Clear message, nothing is sent<br>3. Exactly one request is sent | Passed | BUG-26 | Yes (mocked API) |

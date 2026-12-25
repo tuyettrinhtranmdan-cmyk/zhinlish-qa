@@ -26,9 +26,9 @@
 
 | Level | How | Where |
 |---|---|---|
-| Functional | 91 cases: normal use, wrong input, limits | [Test cases](../test-cases/README.md#functional-cases) |
+| Functional | 93 cases: normal use, wrong input, limits | [Test cases](../test-cases/README.md#functional-cases) |
 | UI | 71 cases, one for each screen, with a screenshot | [UI cases](../test-cases/README.md#ui-cases) |
-| Automation | 63 Playwright tests for login, access, accounts, guest mode, menus and main features | [Tests](../tests) |
+| Automation | 65 Playwright tests for login, access, accounts, guest mode, menus and main features | [Tests](../tests) |
 
 Techniques: boundary values (username and password length), error guessing (reload, empty answers, same word twice), and checks of each open bug after a change.
 
@@ -68,7 +68,7 @@ Risk decides the order of testing.
 - Every failed case has a bug report
 - Regular automated tests pass with no flaky ones; `@known-bug` tests still show their bug and nothing else
 
-**Status on 25 Dec 2026, after the retest: not met yet.** No high-severity bug is open and all automated tests pass, but some high-priority cases still need a test account or a phone with sound. See the [test report](../test-report/README.md).
+**Status on 25 Dec 2026, after the retest: not met yet.** No high-severity bug is open and all automated tests pass, but five fixed bugs wait for the QA retest, and some high-priority cases still need a test account or a phone with sound. See the [test report](../test-report/README.md).
 
 ## Bug severity
 
