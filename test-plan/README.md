@@ -26,9 +26,9 @@
 
 | Level | How | Where |
 |---|---|---|
-| Functional | 87 cases: normal use, wrong input, limits | [Test cases](../test-cases/README.md#functional-cases) |
+| Functional | 91 cases: normal use, wrong input, limits | [Test cases](../test-cases/README.md#functional-cases) |
 | UI | 71 cases, one for each screen, with a screenshot | [UI cases](../test-cases/README.md#ui-cases) |
-| Automation | 52 Playwright tests for login, access, guest mode, menus and main features | [Tests](../tests) |
+| Automation | 63 Playwright tests for login, access, accounts, guest mode, menus and main features | [Tests](../tests) |
 
 Techniques: boundary values (username and password length), error guessing (reload, empty answers, same word twice), and checks of each open bug after a change.
 
@@ -41,6 +41,7 @@ Risk decides the order of testing.
 | Risk | Example | Priority |
 |---|---|---|
 | Learner loses work or progress | Draft, saved progress, sync | High |
+| Data of one account reaches another | Two accounts in one browser, log out, expired session | High |
 | Wrong result or score | Exercise scores, mock test | High |
 | Nobody can enter, or a private page is open | Login, access without a token | High |
 | Confusing but usable | Missing message, wrong label | Medium |
@@ -51,7 +52,7 @@ Risk decides the order of testing.
 - Live site; there is no separate test server
 - Chromium-based browser at 500 px and 1366 px; Safari on an iPhone for some settings screens
 - Guest data that stays in the test browser
-- Mocked answers for login and register forms, so tests create no accounts
+- Mocked answers for login, register and sync, so tests create no accounts
 - Real API calls without a token, which only read data
 - One optional real login (TC-10) with a separate test account, stored in GitHub secrets
 - The same test account for manual cases that need one

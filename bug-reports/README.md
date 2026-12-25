@@ -1,6 +1,6 @@
 # Bug reports
 
-24 bugs: 0 open, 2 fixed and waiting for a retest on an iPhone, 22 closed. They were found on 24 and 25 Dec 2026, fixed, and tested again on the live site on 25 Dec 2026. The pictures show the app before the fixes. All tests used a Chromium-based browser set to English. BUG-10, BUG-15 and BUG-16 were also seen on an iPhone.
+27 bugs: 0 open, 2 fixed and waiting for a retest on an iPhone, 25 closed. They were found on 24 and 25 Dec 2026, fixed, and tested again on the live site on 25 Dec 2026. The pictures show the app before the fixes; those of BUG-25 to BUG-27 come from a local copy of the old version. All tests used a Chromium-based browser set to English. BUG-10, BUG-15 and BUG-16 were also seen on an iPhone.
 
 <a id="bug-01"></a>
 ## BUG-01: "abc@gmail" gives a half-English technical error on register
@@ -524,4 +524,70 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 **Suggested fix:** create the empty list of own words before adding the first one, and add an error page in Vietnamese with a reload button.
 
 **Retest, 25 Dec 2026:** TC-87 (Playwright) passed.
+
+<a id="bug-25"></a>
+## BUG-25: New account gets the learning progress of another account
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| High | High | Account, sync | TC-88, TC-89 | Closed |
+
+**Steps**
+1. Log in as user A, who has learned 35 words
+2. Let the session of A expire, or stay logged in
+3. Open `/register` in the same browser and create user B
+4. Open the home page as user B
+
+**Expected:** user B starts with 0 words.
+
+**Actual:** user B has the 35 words of user A, with the same review dates. The data is also saved on the server under user B. If user B already has progress, both are mixed: 3 words became 38. The same happens when a second tab is still open with user A. It does not happen after a normal log out. User A loses nothing. The bug was seen on the live site with a new account, and then repeated on a local copy with 5 different steps.
+
+![New user B already has 35 words](images/BUG-25-progress-of-another-account.jpg)
+
+**Suggested fix:** save the owner next to the progress in the browser. At login, keep it only if it belongs to the same account or to guest mode, and delete it in all other cases. Reload other tabs when the account changes.
+
+**Retest, 25 Dec 2026:** TC-88 and TC-89 (Playwright, with a mocked API) passed on the live site. All 5 ways to repeat the bug, and moving guest progress to a new account, were also checked on a local copy with a real server.
+
+<a id="bug-26"></a>
+## BUG-26: AI chat stays in the browser after log out
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | High | AI Studio, privacy | TC-90 | Closed |
+
+**Steps**
+1. Log in as user A and send a message in AI Studio
+2. Log out
+3. Start guest mode in the same browser and open `/ai`
+
+**Expected:** the chat is empty.
+
+**Actual:** the chat of user A is shown to the next person. Unfinished mock tests stay in the browser in the same way.
+
+![A guest sees the chat of user A](images/BUG-26-chat-after-log-out.jpg)
+
+**Suggested fix:** delete chats and unfinished tests at log out.
+
+**Retest, 25 Dec 2026:** TC-90 (Playwright, with a mocked API) passed on the live site.
+
+<a id="bug-27"></a>
+## BUG-27: First login in English resets the learning goals
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | High | Account, languages | TC-91 | Closed |
+
+**Steps**
+1. Open the app in a new browser and choose English
+2. Log in to an account with target band 8.0
+
+**Expected:** the home page opens and the target is still 8.0.
+
+**Actual:** the goal page opens as for a new user, and the saved target becomes 7.5. The words are kept. Korean uses the same code.
+
+![The goal page is shown to an existing user](images/BUG-27-goals-reset.jpg)
+
+**Suggested fix:** load the saved profile first, and save the language after that.
+
+**Retest, 25 Dec 2026:** TC-91 (Playwright, with a mocked API) passed on the live site.
 

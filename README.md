@@ -8,9 +8,9 @@ Manual and automated testing of [Zhinlish](https://bloomenglish.vercel.app), an 
 |---|---|
 | **Live demo** | https://bloomenglish.vercel.app (click "Dùng thử ngay" to try it without an account) |
 | **Test plan** | [Scope, approach, risks and exit criteria](test-plan/README.md) |
-| **Test cases** | [158 cases, 71 with screenshots](test-cases/README.md) ([Excel](test-cases/Zhinlish_Test_Cases.xlsx)) |
-| **Automation** | [59 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
-| **Bug reports** | [24 bugs](bug-reports/README.md) |
+| **Test cases** | [162 cases, 71 with screenshots](test-cases/README.md) ([Excel](test-cases/Zhinlish_Test_Cases.xlsx)) |
+| **Automation** | [63 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
+| **Bug reports** | [27 bugs](bug-reports/README.md) |
 | **Test results** | [Test report](test-report/README.md); latest HTML report in the [playwright-report branch](../../tree/playwright-report) |
 
 The demo runs on a free server, so the first page can take about a minute.
@@ -19,11 +19,11 @@ The demo runs on a free server, so the first page can take about a minute.
 
 | Group | Tests |
 |---|---|
-| Regular checks | 58 |
+| Regular checks | 62 |
 | Real login, needs a test account | 1 |
-| **Total** | **59** |
+| **Total** | **63** |
 
-The 59 tests cover **47 of 87 functional test cases (54%)**, and 23 of 42 high-priority ones (55%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code.
+The 63 tests cover **51 of 91 functional test cases (56%)**, and 26 of 45 high-priority ones (58%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code.
 
 <details><summary>Automated cases by area</summary>
 
@@ -43,7 +43,7 @@ The 59 tests cover **47 of 87 functional test cases (54%)**, and 23 of 42 high-p
 | Settings | 0 | 2 |
 | Tests | 2 | 4 |
 | Navigation | 3 | 5 |
-| Account | 0 | 6 |
+| Account | 4 | 10 |
 
 </details>
 
