@@ -1,6 +1,7 @@
 name: Playwright tests
 on:
   push:
+    branches: [main]
     paths-ignore: ['**.md', 'bug-reports/**', 'test-cases/**', 'test-plan/**', 'test-report/**']
   workflow_dispatch:
 jobs:

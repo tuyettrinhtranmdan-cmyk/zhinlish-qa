@@ -1,0 +1,15 @@
+name: Retest screenshots
+on: { push: { branches: [retest-shots] } }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npx playwright install --with-deps chromium && node shots.js
+      - run: |
+          cd out && git init -q -b retest-images && git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" retest-images
