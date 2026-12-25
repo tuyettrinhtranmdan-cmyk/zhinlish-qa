@@ -65,20 +65,37 @@ test('TC-53 notebook finds its own Vietnamese example', { tag: '@known-bug', ann
   });
 });
 
+async function saveOwnWord(page) {
+  await search(page).fill('qtestword');
+  await page.getByRole('textbox', { name: 'Nghĩa' }).fill('từ kiểm thử');
+  await page.getByRole('button', { name: 'Lưu vào Sổ của tôi' }).click();
+}
+
+const myWords = (page, count) => page.getByRole('tab', { name: `Sổ của tôi (${count})` });
+
 test('TC-57 the same word cannot be saved twice', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-12' } }, async ({ page }) => {
   await page.goto('/notebook');
-  await search(page).fill('qtestword');
-  const save = async () => {
-    await page.getByRole('textbox', { name: 'Nghĩa' }).fill('từ kiểm thử');
-    await page.getByRole('button', { name: 'Lưu vào Sổ của tôi' }).click();
-    await waitForSaved(page);
-  };
-  const myWords = (count) => page.getByRole('tab', { name: `Sổ của tôi (${count})` });
-  await save();
-  await expect(myWords(1)).toBeVisible();
-  await save();
+  // Start with a dictionary word, because an own word crashes an empty notebook (BUG-24)
+  await search(page).fill('ladle');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(myWords(page, 1)).toBeVisible();
+
+  await saveOwnWord(page);
+  await expect(myWords(page, 2)).toBeVisible();
+  await saveOwnWord(page);
+  await waitForSaved(page);
   await knownBug('BUG-12', {
-    expected: () => expect(myWords(1)).toBeVisible(),
-    actual: () => expect(myWords(2)).toBeVisible(),
+    expected: () => expect(myWords(page, 2)).toBeVisible(),
+    actual: () => expect(myWords(page, 3)).toBeVisible(),
+  });
+});
+
+test('TC-87 a new user can add their own first word', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-24' } }, async ({ page }) => {
+  await page.goto('/notebook');
+  await expect(myWords(page, 0)).toBeVisible();
+  await saveOwnWord(page);
+  await knownBug('BUG-24', {
+    expected: () => expect(myWords(page, 1)).toBeVisible(),
+    actual: () => expect(page.getByText('Application error')).toBeVisible(),
   });
 });
