@@ -3,7 +3,7 @@
 Excel version with the same content: [Zhinlish_Test_Cases.xlsx](Zhinlish_Test_Cases.xlsx). Results are from 25 Dec 2026.
 
 - [UI cases](#ui-cases): 71 screens, each with a screenshot. Red boxes mark problems.
-- [Functional cases](#functional-cases): 86 cases.
+- [Functional cases](#functional-cases): 87 cases.
 
 ## UI cases
 
@@ -83,25 +83,25 @@ Excel version with the same content: [Zhinlish_Test_Cases.xlsx](Zhinlish_Test_Ca
 
 ## Functional cases
 
-| ID | Area | Type | Priority | Title | Steps | Expected result | Manual result | Bug | Automated |
+| ID | Area | Type | Priority | Title | Steps | Expected result | Result | Bug | Automated |
 |---|---|---|---|---|---|---|---|---|---|
 | TC-01 | Login | UI | High | Login form is shown | Open /login | Username box, password box, "Đăng nhập" button and guest button are visible | Passed |  | Yes |
 | TC-02 | Login | Validation | High | Empty form is blocked | 1. Open /login<br>2. Click "Đăng nhập" without filling in anything | Form is not sent; cursor moves to the first empty box | Passed |  | Yes |
-| TC-03 | Login | Negative | High | Rejected login | 1. Enter a username and a wrong password<br>2. Submit | Error message from the server is shown; user stays on /login | Not run |  | Yes (mocked API) |
-| TC-04 | Login | Negative | Medium | Server error (500) | 1. Make /auth/login return 500<br>2. Submit the form | "Có lỗi xảy ra" is shown | Not run |  | Yes (mocked API) |
-| TC-05 | Login | Negative | Medium | No connection to the server | 1. Block /auth/login<br>2. Submit the form | "Không kết nối được máy chủ…" is shown | Not run |  | Yes (mocked API) |
-| TC-06 | Login | Functional | Medium | Double click on the login button | 1. Slow the server down<br>2. Click "Đăng nhập" twice | Button is locked; only one request is sent | Not run |  | Yes (mocked API) |
-| TC-07 | Login | Functional | Low | Slow server message | 1. Delay the answer by 7 seconds<br>2. Submit the form | A "server is waking up" message appears after about 4 seconds | Not run |  | Yes (mocked API) |
+| TC-03 | Login | Negative | High | Rejected login | 1. Enter a username and a wrong password<br>2. Submit | Error message from the server is shown; user stays on /login | Passed |  | Yes (mocked API) |
+| TC-04 | Login | Negative | Medium | Server error (500) | 1. Make /auth/login return 500<br>2. Submit the form | "Có lỗi xảy ra" is shown | Passed |  | Yes (mocked API) |
+| TC-05 | Login | Negative | Medium | No connection to the server | 1. Block /auth/login<br>2. Submit the form | "Không kết nối được máy chủ…" is shown | Passed |  | Yes (mocked API) |
+| TC-06 | Login | Functional | Medium | Double click on the login button | 1. Slow the server down<br>2. Click "Đăng nhập" twice | Button is locked; only one request is sent | Passed |  | Yes (mocked API) |
+| TC-07 | Login | Functional | Low | Slow server message | 1. Delay the answer by 7 seconds<br>2. Submit the form | A "server is waking up" message appears after about 4 seconds | Passed |  | Yes (mocked API) |
 | TC-08 | Login | Navigation | Medium | Links between login and register | 1. Open /login and click "Đăng ký"<br>2. Click "Đăng nhập" | User goes to /register, then back to /login | Passed |  | Yes |
-| TC-09 | Login | Accessibility | Medium | Keyboard only | 1. Type a username<br>2. Press Tab and type a password<br>3. Press Enter | Focus moves to the password box; Enter submits the form | Not run |  | Yes (mocked API) |
+| TC-09 | Login | Accessibility | Medium | Keyboard only | 1. Type a username<br>2. Press Tab and type a password<br>3. Press Enter | Focus moves to the password box; Enter submits the form | Passed |  | Yes (mocked API) |
 | TC-10 | Login | Functional | High | Successful login | 1. Enter a real test account<br>2. Submit | User leaves the login page and enters the app | Not run |  | Yes (needs test account) |
 | TC-11 | Register | UI | High | Register form is shown | Open /register | Name, username and password boxes and the username rule are visible; there is no email box | Passed |  | Yes |
 | TC-12 | Register | Boundary | High | Shortest username (3 characters) | Register with a username of:<br>1. 2 characters<br>2. 3 characters | 1. Rejected with a clear Vietnamese message<br>2. Accepted | Not run |  | No |
 | TC-13 | Register | Boundary | Medium | Longest username (30 characters) | Register with a username of:<br>1. 30 characters<br>2. 31 characters | 1. Accepted<br>2. Rejected with a clear Vietnamese message | Not run |  | No |
 | TC-14 | Register | Negative | High | Characters that are not allowed | Register with "trịnh", "minh anh" and "minh@anh" | Each one is rejected with a clear Vietnamese message | Not run |  | No |
 | TC-15 | Register | Negative | High | Username is already taken | 1. Register "test_user"<br>2. Register "test_user" again | The second attempt is rejected with a clear Vietnamese message | Not run |  | No |
-| TC-16 | Register | Boundary | High | Password with 7 characters | 1. Fill in the form with a 7-character password<br>2. Submit | Form is not sent; cursor moves to the password box | Not run |  | Yes |
-| TC-17 | Register | Boundary | High | Password with 8 characters | 1. Fill in the form with an 8-character password<br>2. Submit | Exactly one request is sent | Not run |  | Yes (mocked API) |
+| TC-16 | Register | Boundary | High | Password with 7 characters | 1. Fill in the form with a 7-character password<br>2. Submit | Form is not sent; cursor moves to the password box | Passed |  | Yes |
+| TC-17 | Register | Boundary | High | Password with 8 characters | 1. Fill in the form with an 8-character password<br>2. Submit | Exactly one request is sent | Passed |  | Yes (mocked API) |
 | TC-18 | Guest | Functional | High | Start without an account | 1. Open /login<br>2. Click "Dùng thử ngay"<br>3. Choose a goal and click "Bắt đầu học" | Home page opens and says that progress is saved on this device only | Passed |  | Yes |
 | TC-19 | Guest | Functional | High | Target band is saved | 1. Start as a guest<br>2. Choose current band 4.5 and target 6.0<br>3. Open /settings | Target band is 6.0 | Passed |  | Yes |
 | TC-20 | Guest | Negative | Medium | Target band below the current band | 1. Start as a guest<br>2. Choose current band 6.0 and target 5.5<br>3. Open /settings | App explains the problem, or keeps the chosen target | Failed | BUG-06 | Yes |
@@ -117,8 +117,8 @@ Excel version with the same content: [Zhinlish_Test_Cases.xlsx](Zhinlish_Test_Ca
 | TC-30 | Access | Negative | Medium | Unknown address | 1. Open /khong-ton-tai while signed out<br>2. Open it as a guest | A readable "page not found" message in Vietnamese is shown | Failed | BUG-02 | Yes (step 1) |
 | TC-31 | General | Accessibility | Low | Page titles | Compare the browser tab titles of /login and /register | Each page has its own title | Failed | BUG-04 | Yes |
 | TC-32 | General | Localization | Low | Language of validation messages | 1. Use a browser set to English<br>2. Submit the empty login form | Message is in Vietnamese, like the rest of the app | Failed | BUG-05 | No |
-| TC-33 | General | Responsive | High | Phone screen, 375 px wide | Open /login and /register at 375 x 812 | No sideways scrolling | Not run |  | Yes |
-| TC-34 | General | Responsive | Medium | Small phone screen, 320 px wide | Open /login and /register at 320 x 568 | No sideways scrolling | Not run |  | Yes |
+| TC-33 | General | Responsive | High | Phone screen, 375 px wide | Open /login and /register at 375 x 812 | No sideways scrolling | Passed |  | Yes |
+| TC-34 | General | Responsive | Medium | Small phone screen, 320 px wide | Open /login and /register at 320 x 568 | No sideways scrolling | Passed |  | Yes |
 | TC-35 | API | Security | High | Private endpoints without a token | GET /auth/me, /state, /admin/stats, /ai/status without a token | 401 and "Chưa đăng nhập" for each | Passed |  | Yes |
 | TC-36 | API | Smoke | High | Health check | GET /health | 200 and {"ok": true} | Passed |  | Yes |
 | TC-37 | General | Accessibility | Medium | Selected option for screen readers | 1. Open the goal page as a guest<br>2. Read the band buttons in the accessibility tree | The selected band is marked as selected | Failed | BUG-07 | No |
@@ -139,7 +139,7 @@ Excel version with the same content: [Zhinlish_Test_Cases.xlsx](Zhinlish_Test_Ca
 | TC-52 | Notebook | Functional | High | Look up an English word | Search for "ladle" | Meaning "muôi, vá múc canh" is shown | Passed |  | Yes |
 | TC-53 | Notebook | Functional | Medium | Look up a Vietnamese word | Search for "cái muôi", the example written in the search box | "ladle" is found | Failed | BUG-11 | Yes |
 | TC-54 | Notebook | Negative | Medium | Word that is not in the dictionary | Search for a made-up word | App says the word is missing and offers a form to add it | Passed |  | No |
-| TC-55 | Notebook | Functional | High | Add your own word | 1. Search for "qtestword"<br>2. Type a meaning and save | A message confirms it; the word is in "Sổ của tôi" | Passed |  | No |
+| TC-55 | Notebook | Functional | High | Add your own word | 1. Save "ladle" from the dictionary first, then search for "qtestword"<br>2. Type a meaning and save | A message confirms it; the word is in "Sổ của tôi" | Passed |  | No |
 | TC-56 | Notebook | Functional | Low | Change tab after a search | 1. Search for a made-up word<br>2. Open "Sổ của tôi", which has 1 word | The saved word is listed | Failed | BUG-17 | No |
 | TC-57 | Notebook | Negative | Medium | Add the same word twice | Save "qtestword" with the same meaning two times | The second save is stopped, or the app gives a warning | Failed | BUG-12 | Yes |
 | TC-58 | Notebook | Functional | Low | Learning history | 1. Finish a lesson<br>2. Open "Lịch sử" | The lesson is listed with its time | Passed |  | No |
@@ -171,3 +171,4 @@ Excel version with the same content: [Zhinlish_Test_Cases.xlsx](Zhinlish_Test_Ca
 | TC-84 | Practice | Negative | Medium | Microphone is not allowed | 1. Open /speaking/sp0 in a browser that blocks the microphone<br>2. Click "Ghi âm câu trả lời" | A clear message is shown and the user can type the answer instead | Passed |  | No |
 | TC-85 | Tests | Functional | Medium | Score of each part in a mock test | 1. In Listening part 1, give 9 right answers and 1 wrong answer<br>2. Submit and read the "Part 1" button | The button shows the number of right answers: 9/10 | Failed | BUG-22 | No |
 | TC-86 | Tests | Usability | Low | Very short text in mock writing | Write 18 words in Task 1 and 12 words in Task 2, then try to submit | The text is accepted, or the app says why it cannot be sent | Failed | BUG-23 | No |
+| TC-87 | Notebook | Functional | High | First word of a new user | 1. Start as a new guest, with an empty notebook<br>2. Search for "qtestword", type a meaning and save | The word is saved and "Sổ của tôi" shows 1 | Failed | BUG-24 | Yes |

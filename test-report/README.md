@@ -6,23 +6,26 @@
 
 ## Summary
 
-157 test cases: **98 passed, 36 failed, 23 not run by hand**.
+158 test cases: **108 passed, 37 failed, 13 not run**.
 
-All main pages open, all menu links work, and a guest can learn, practise, review and find the progress again. There are 22 open bugs: 1 high, 8 medium and 13 low.
+All main pages open, all menu links work, and a guest can learn, practise, review and find the progress again. There are 23 open bugs: 2 high, 8 medium and 13 low.
 
-**Fix BUG-08 first:** a learner can lose a whole essay when the page loads again, although the app says that drafts save themselves.
+**Fix these two first:**
+
+- BUG-24: the app crashes when a new user adds their own first word to the notebook.
+- BUG-08: a learner can lose a whole essay when the page loads again, although the app says that drafts save themselves.
 
 | Area | Total | Passed | Failed | Not run |
 |---|---|---|---|---|
-| Login | 10 | 3 | 0 | 7 |
-| Register | 7 | 1 | 0 | 6 |
+| Login | 10 | 9 | 0 | 1 |
+| Register | 7 | 3 | 0 | 4 |
 | Guest | 10 | 9 | 1 | 0 |
 | Access | 3 | 1 | 2 | 0 |
-| General | 5 | 0 | 3 | 2 |
+| General | 5 | 2 | 3 | 0 |
 | API | 2 | 2 | 0 | 0 |
 | Vocabulary | 6 | 6 | 0 | 0 |
 | Practice | 12 | 8 | 2 | 2 |
-| Notebook | 7 | 4 | 3 | 0 |
+| Notebook | 8 | 4 | 4 | 0 |
 | AI Studio | 3 | 2 | 1 | 0 |
 | Garden | 4 | 4 | 0 | 0 |
 | Settings | 2 | 2 | 0 | 0 |
@@ -30,7 +33,7 @@ All main pages open, all menu links work, and a guest can learn, practise, revie
 | Navigation | 5 | 5 | 0 | 0 |
 | Account | 6 | 0 | 0 | 6 |
 | UI cases | 71 | 49 | 22 | 0 |
-| **Total** | **157** | **98** | **36** | **23** |
+| **Total** | **158** | **108** | **37** | **13** |
 
 One bug can fail several cases. For example, BUG-14 is seen on four screens.
 
@@ -39,16 +42,23 @@ One bug can fail several cases. For example, BUG-14 is seen on four screens.
 | Group | Tests |
 |---|---|
 | Regular checks | 43 |
-| Known bugs, still open (`@known-bug`) | 7 |
+| Known bugs, still open (`@known-bug`) | 8 |
 | Skipped without a test account | 1 |
 
-This is how the suite is built, not a result. Results are on the page of each run under **Actions**, with flaky tests and known bugs in their own rows and the full HTML report as a download.
+**Result on the live site, 25 Dec 2026:** 43 passed, 0 flaky, 0 failed, 1 skipped. The 8 known-bug tests still show exactly their bugs.
+
+![HTML report of the run](playwright-report.png)
+
+[Run on GitHub Actions](https://github.com/tuyettrinhtranmdan-cmyk/zhinlish-qa/actions/runs/51729429280) · [HTML report](../../../tree/playwright-report)
+
+The first run on the live site failed at TC-57. The cause was a real crash in the app, now reported as BUG-24.
 
 ## Bugs
 
 | ID | Severity | Status | Bug |
 |---|---|---|---|
 | [BUG-08](../bug-reports/README.md#bug-08) | High | Open | Writing draft is lost after a reload |
+| [BUG-24](../bug-reports/README.md#bug-24) | High | Open | App crashes when a new user adds their own first word |
 | [BUG-02](../bug-reports/README.md#bug-02) | Medium | Open | Unknown address opens the login page or an English 404 page |
 | [BUG-06](../bug-reports/README.md#bug-06) | Medium | Open | Target band is changed without telling the user |
 | [BUG-07](../bug-reports/README.md#bug-07) | Medium | Open | Screen readers cannot tell which band is selected |
@@ -80,4 +90,4 @@ This is how the suite is built, not a result. Results are on the page of each ru
 - Firefox, Android and most screens on an iPhone
 - The admin tools, load testing and security testing
 
-Of the 23 cases not run by hand, 11 are automated. TC-10 needs a test account.
+TC-10 is automated, but it needs a test account. Ten cases (TC-03 to TC-07, TC-09, TC-16, TC-17, TC-33 and TC-34) were run only by Playwright.

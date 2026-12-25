@@ -8,10 +8,10 @@ Manual and automated testing of [Zhinlish](https://bloomenglish.vercel.app), an 
 |---|---|
 | **Live demo** | https://bloomenglish.vercel.app (click "Dùng thử ngay" to try it without an account) |
 | **Test plan** | [Scope, approach, risks and exit criteria](test-plan/README.md) |
-| **Test cases** | [157 cases, 71 with screenshots](test-cases/README.md) ([Excel](test-cases/Zhinlish_Test_Cases.xlsx)) |
-| **Automation** | [51 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
-| **Bug reports** | [23 bugs](bug-reports/README.md) |
-| **Test results** | [Test report](test-report/README.md); Playwright report for each run under **Actions** |
+| **Test cases** | [158 cases, 71 with screenshots](test-cases/README.md) ([Excel](test-cases/Zhinlish_Test_Cases.xlsx)) |
+| **Automation** | [52 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
+| **Bug reports** | [24 bugs](bug-reports/README.md) |
+| **Test results** | [Test report](test-report/README.md); latest HTML report in the [playwright-report branch](../../tree/playwright-report) |
 
 The demo runs on a free server, so the first page can take about a minute.
 
@@ -20,11 +20,11 @@ The demo runs on a free server, so the first page can take about a minute.
 | Group | Tests |
 |---|---|
 | Regular checks | 43 |
-| Known bugs, still open (`@known-bug`) | 7 |
+| Known bugs, still open (`@known-bug`) | 8 |
 | Real login, needs a test account | 1 |
-| **Total** | **51** |
+| **Total** | **52** |
 
-The 51 tests cover **40 of 86 functional test cases (47%)**, and 22 of 41 high-priority ones (54%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code.
+The 52 tests cover **41 of 87 functional test cases (47%)**, and 23 of 42 high-priority ones (55%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code.
 
 <details><summary>Automated cases by area</summary>
 
@@ -38,7 +38,7 @@ The 51 tests cover **40 of 86 functional test cases (47%)**, and 22 of 41 high-p
 | API | 2 | 2 |
 | Vocabulary | 0 | 6 |
 | Practice | 4 | 12 |
-| Notebook | 3 | 7 |
+| Notebook | 4 | 8 |
 | AI Studio | 0 | 3 |
 | Garden | 0 | 4 |
 | Settings | 0 | 2 |
@@ -56,6 +56,8 @@ npx playwright install chromium
 npm test
 npm run report
 ```
+
+To open the latest report from GitHub, download the [playwright-report branch](../../archive/refs/heads/playwright-report.zip) and open `index.html`.
 
 To include the real login test, set `TEST_USERNAME` and `TEST_PASSWORD` first.
 

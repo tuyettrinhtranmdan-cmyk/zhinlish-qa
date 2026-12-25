@@ -1,6 +1,6 @@
 # Bug reports
 
-23 bugs: 22 open, 1 closed. BUG-01 to BUG-05 were found on 24 Dec 2026 and checked again on 25 Dec 2026. The others were found on 25 Dec 2026. They were tested on the live site in a Chromium-based browser set to English. BUG-10 was seen on an iPhone; BUG-15 and BUG-16 were seen on both.
+24 bugs: 23 open, 1 closed. BUG-01 to BUG-05 were found on 24 Dec 2026 and checked again on 25 Dec 2026. The others were found on 25 Dec 2026. They were tested on the live site in a Chromium-based browser set to English. BUG-10 was seen on an iPhone; BUG-15 and BUG-16 were seen on both.
 
 <a id="bug-01"></a>
 ## BUG-01: "abc@gmail" gives a half-English technical error on register
@@ -458,3 +458,23 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 ![Button is off and gives no reason](images/BUG-23-button-off.jpg)
 
 **Suggested fix:** show the limit next to the button, or allow short texts with a warning.
+
+<a id="bug-24"></a>
+## BUG-24: App crashes when a new user adds their own first word
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| High | High | Notebook | TC-87 | Open |
+
+**Steps**
+1. Start guest mode, so the notebook is empty
+2. Open `/notebook` and search for "qtestword"
+3. Type a meaning and click "Lưu vào Sổ của tôi"
+
+**Expected:** the word is saved and "Sổ của tôi" shows 1.
+
+**Actual:** the whole page is replaced by "Application error: a client-side exception has occurred". After a reload, the notebook is still empty, so the word is lost. It happens every time. It does not happen if the user has saved a word from the dictionary first. The console shows "TypeError: Cannot set properties of undefined (setting 'my:…')". Playwright found this bug, and a manual test confirmed it.
+
+![Left: before saving. Right: after saving](images/BUG-24-crash.jpg)
+
+**Suggested fix:** create the empty list of own words before adding the first one, and add an error page in Vietnamese with a reload button.
