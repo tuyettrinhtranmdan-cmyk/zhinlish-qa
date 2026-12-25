@@ -1,0 +1,6 @@
+{
+  "name": "zhinlish-qa",
+  "private": true,
+  "scripts": { "test": "playwright test", "test:known-bugs": "playwright test --grep @known-bug", "report": "playwright show-report" },
+  "devDependencies": { "@playwright/test": "1.63.0" }
+}

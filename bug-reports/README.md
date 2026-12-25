@@ -1,0 +1,460 @@
+# Bug reports
+
+23 bugs: 22 open, 1 closed. BUG-01 to BUG-05 were found on 24 Dec 2026 and checked again on 25 Dec 2026. The others were found on 25 Dec 2026. They were tested on the live site in a Chromium-based browser set to English. BUG-10 was seen on an iPhone; BUG-15 and BUG-16 were seen on both.
+
+<a id="bug-01"></a>
+## BUG-01: "abc@gmail" gives a half-English technical error on register
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | High | Register | TC-11 | Closed on 25 Dec 2026 |
+
+**Retest:** the register page now asks for a username and has no email box, so this error can no longer happen. The report below describes the old version.
+
+**Steps**
+1. Open https://bloomenglish.vercel.app/register
+2. Enter `abc@gmail` as the email (".com" is missing) and a password of 8 or more characters
+3. Click "Tạo tài khoản"
+
+**Expected:** a short Vietnamese message asks the user to check the email.
+
+**Actual:** the browser accepts the email, the server rejects it with 422, and the page shows the server's English text after a Vietnamese prefix:
+
+> Dữ liệu chưa hợp lệ: value is not a valid email address: The part after the @-sign is not valid. It should have a period.
+
+**Cause:** the browser's email check does not require a dot in the domain, but the server's check does. The page then prints the server's `detail[].msg` as it is.
+
+**Evidence:** `POST /auth/register` with `{"email": "abc@gmail"}` returns 422 with the message above. The page text comes from the error-handling code in the app.
+
+**Suggested fix:** check for a full domain in the form, and map server validation errors to Vietnamese messages.
+
+<a id="bug-02"></a>
+## BUG-02: Unknown address opens the login page or an English 404 page
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | Medium | Access | TC-30, UI-61 to UI-63 | Open |
+
+**Steps**
+1. Sign out and open https://bloomenglish.vercel.app/khong-ton-tai
+2. Start guest mode and open the same address
+
+**Expected:** a "page not found" message in Vietnamese, with a link home.
+
+**Actual:**
+- Signed out: the visitor is moved to `/login` and never learns that the link is wrong.
+- Guest: the page shows "404 – This page could not be found." in English, on a white background that does not match the app.
+
+- Dark mode: the page stays white, so the header title and the guest message cannot be read.
+
+![Left: dark mode, unreadable header. Right: light mode](images/BUG-02-dark-mode.jpg)
+
+**Suggested fix:** add a Vietnamese 404 page in the app's style, and skip the login redirect there.
+
+<a id="bug-03"></a>
+## BUG-03: Requested page is lost when login is needed
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Medium | Access | TC-29 | Open |
+
+**Steps**
+1. Sign out
+2. Open https://bloomenglish.vercel.app/lessons
+3. Look at the address after the redirect
+
+**Expected:** the login page keeps the requested address, for example `/login?next=/lessons`, and returns there after login.
+
+**Actual:** the address is only `/login`. In the first round, the app code always opened the home page after login, so the user has to find the page again.
+
+**Note:** the redirect was checked in the browser. The step after login was read from the app code on 24 Dec 2026 and still needs a check with a test account.
+
+<a id="bug-04"></a>
+## BUG-04: Login and register have the same page title
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | General | TC-31 | Open |
+
+**Steps**
+1. Open `/login`, then `/register`
+2. Compare the browser tab titles
+
+**Expected:** each page has its own title, such as "Đăng nhập · Zhinlish".
+
+**Actual:** both are "Zhinlish · Học tiếng Anh cùng Zhin". Screen reader users and people with several tabs open cannot tell the pages apart (WCAG 2.4.2).
+
+<a id="bug-05"></a>
+## BUG-05: Browser validation messages are in English
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | General | TC-32, UI-02 | Open |
+
+**Steps**
+1. Use a browser set to English
+2. Open `/login` and click "Đăng nhập" with both boxes empty
+
+**Expected:** the message is in Vietnamese, like the rest of the app.
+
+**Actual:** "Please fill out this field."
+
+![English message on a Vietnamese page](images/BUG-05-english-popup.jpg)
+
+**Suggested fix:** use the app's own Vietnamese messages instead of the browser's.
+
+<a id="bug-06"></a>
+## BUG-06: Target band is changed without telling the user
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | Medium | Guest mode, goal page | TC-20 | Open |
+
+**Steps**
+1. Open `/login` and click "Dùng thử ngay"
+2. Choose current band 6.0 and target band 5.5
+3. Click "Bắt đầu học"
+4. Open `/settings` and look at "Mục tiêu"
+
+**Expected:** the app says that the target must be higher than the current band, or keeps 5.5.
+
+**Actual:** the app accepts 5.5 without a message, then saves 6.5.
+
+| Current band | Chosen target | Saved target |
+|---|---|---|
+| 4.5 | 6.0 | 6.0 (correct) |
+| 6.0 | 5.5 | 6.5 |
+| 7.0 | 5.5 | 7.5 |
+
+In both wrong cases, the saved target is the current band plus 0.5. The settings page has no such rule: with current band 7.0, it accepts and keeps a target of 6.0.
+
+![Left: 5.5 chosen. Right: 6.5 saved](images/BUG-06-chosen-5.5-saved-6.5.jpg)
+
+**Suggested fix:** turn off targets that are not above the current band, and use the same rule on the settings page.
+
+<a id="bug-07"></a>
+## BUG-07: Screen readers cannot tell which band is selected
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | Low | Goal page, settings | TC-37 | Open |
+
+**Steps**
+1. Start guest mode and stop at the goal page
+2. Open the accessibility tree in the browser's developer tools
+3. Compare the selected band button with the others
+
+**Expected:** the selected button has a selected or pressed state.
+
+**Actual:** all buttons look the same in the tree. Only the color shows the selection, so blind users cannot know what is chosen (WCAG 4.1.2).
+
+**Suggested fix:** add `aria-pressed`, or use radio buttons.
+
+<a id="bug-08"></a>
+## BUG-08: Writing draft is lost after a reload
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| High | High | Writing | TC-50 | Open |
+
+**Steps**
+1. Start guest mode and open `/writing/wp0`
+2. Type a sentence and wait about 30 seconds
+3. Reload the page
+
+**Expected:** the text is still there. The empty box says "bản nháp tự lưu" (draft saves itself).
+
+**Actual:** the box is empty and the count is 0/250. This happened in 3 of 3 tries. The timer also goes back to 40:00. The draft is saved only when the user leaves with the back button inside the app. On a phone, a closed tab or a page that loads again can delete 40 minutes of work.
+
+![Left: before the reload. Right: after the reload](images/BUG-08-draft-lost.jpg)
+
+**Suggested fix:** save the draft a moment after each change, and when the page is hidden.
+
+<a id="bug-09"></a>
+## BUG-09: Listening exercise can be submitted with no answers
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | High | Listening | TC-45 | Open |
+
+**Steps**
+1. Open `/listening/0`
+2. Do not type anything
+3. Click "Nộp bài"
+
+**Expected:** the button is disabled, or the app asks the user to confirm. The reading exercise already keeps it disabled until all 5 questions are answered.
+
+**Actual:** the result is 0/5, all answers are shown, the exercise counts as done, and the user can get a gift. In this test the gift was a fish treat.
+
+![Empty exercise with all answers and a gift](images/BUG-09-empty-submit.jpg)
+
+**Suggested fix:** use the same rule as the reading exercise.
+
+<a id="bug-10"></a>
+## BUG-10: Time boxes overlap in settings on iPhone
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | Medium | Settings, notifications | UI-56 | Open |
+
+**Steps**
+1. Log in on an iPhone
+2. Open `/settings` and look at "Không làm phiền từ … đến"
+
+**Expected:** the two time boxes stay inside the card, with space between them.
+
+**Actual:** the boxes for 22:30 and 07:00 overlap, and the second one touches the edge of the card.
+
+![Time boxes overlap on iPhone](images/BUG-10-time-boxes.jpg)
+
+**Suggested fix:** allow the boxes to shrink (`min-width: 0`) and remove the default iOS style of time inputs. The cause still needs a check in the code.
+
+<a id="bug-11"></a>
+## BUG-11: Notebook cannot find its own example "cái muôi"
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | Medium | Notebook | TC-53 | Open |
+
+**Steps**
+1. Open `/notebook`
+2. Search for "cái muôi", the example in the search box
+
+**Expected:** "ladle" is found.
+
+**Actual:** the app says the word is missing. "cai muoi" also finds nothing, but "muoi" finds "ladle" (muôi, vá múc canh). The search looks for the whole phrase, so the word "cái" hides the result.
+
+![No result for the example in the search box](images/BUG-11-example-not-found.jpg)
+
+**Suggested fix:** search word by word, or ignore words such as "cái" and "con".
+
+<a id="bug-12"></a>
+## BUG-12: The same word can be saved twice in the notebook
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | Low | Notebook | TC-57 | Open |
+
+**Steps**
+1. Open `/notebook` and search for "qtestword"
+2. Type a meaning and save
+3. Save the same word and meaning again
+
+**Expected:** the second save is stopped, or the app gives a warning.
+
+**Actual:** both saves succeed and the list shows two equal rows. The search also keeps saying "Chưa có" after the first save, so the user may think the word was not saved.
+
+![The same word twice in the list](images/BUG-12-duplicate-words.jpg)
+
+**Suggested fix:** check the user's own words before saving, and include them in the search.
+
+<a id="bug-13"></a>
+## BUG-13: AI answers show raw asterisks
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Medium | AI Studio | TC-61 | Open |
+
+**Steps**
+1. Open `/ai` and ask "Phân biệt affect và effect"
+2. Read the examples in the answer
+
+**Expected:** examples are in italics, with no symbols.
+
+**Actual:** many examples start and end with `*`. It happens when bold text is inside italic text. Both answers in this round had the problem.
+
+![Asterisks around the examples](images/BUG-13-raw-asterisks.jpg)
+
+**Suggested fix:** use a full Markdown library to show the answers.
+
+<a id="bug-14"></a>
+## BUG-14: Icons touch the edge of the card on the test pages
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | Tests | UI-15, UI-16, UI-17, UI-19 | Open |
+
+**Steps**
+1. Open `/tests`, `/tests/mini/1` and `/tests/mock`
+2. Compare the rows with the list on `/reading`
+
+**Expected:** icons and arrows have the same space around them on every page.
+
+**Actual:** on the test pages, icons and arrows are almost at the edge of the card. This happens on both phone and computer sizes.
+
+![Icons and arrows at the edge of the card](images/BUG-14-no-padding.jpg)
+
+**Suggested fix:** use the same side padding as the other lists.
+
+<a id="bug-15"></a>
+## BUG-15: Theme buttons are under the wrong label in settings
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | Settings | UI-55, UI-57 | Open |
+
+**Steps**
+1. Open `/settings`
+2. Look at the group "Giao diện & âm thanh"
+
+**Expected:** the buttons "Sáng" and "Tối" have a label for the theme.
+
+**Actual:** the label above them is "Tốc độ và giọng đọc tiếng Anh" (speed and voice), which belongs to the next group.
+
+![Speed label above the theme buttons](images/BUG-15-wrong-label.jpg)
+
+**Suggested fix:** add a label "Giao diện" and move the speed label below the theme buttons.
+
+<a id="bug-16"></a>
+## BUG-16: Hint text is cut off in small boxes
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Medium | Settings, notebook | UI-41, UI-58 | Open |
+
+**Steps**
+1. Log in on an iPhone and open "Tài khoản" in `/settings`
+2. Look at the box for the new password
+
+**Expected:** the password rule can be read.
+
+**Actual:** only "Mật khẩu mới (≥" is visible, so the user cannot see the minimum length. The search hint in the notebook is also cut at 500 px.
+
+![Password rule is cut off](images/BUG-16-hint-cut-off.jpg)
+
+**Suggested fix:** put the rule in a line under the box, and place the two boxes one above the other on phones.
+
+<a id="bug-17"></a>
+## BUG-17: Search word stays when the notebook tab changes
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | Notebook | TC-56 | Open |
+
+**Steps**
+1. Open `/notebook` and search for a word that does not exist
+2. Open the tab "Sổ của tôi", which has 1 saved word
+
+**Expected:** the saved word is listed.
+
+**Actual:** the old search word is still used, so the tab says "Không có từ nào khớp" and looks empty.
+
+![The tab has 1 word but shows none](images/BUG-17-search-stays.jpg)
+
+**Suggested fix:** clear the search when the tab changes.
+
+<a id="bug-18"></a>
+## BUG-18: Writing tasks have the same names
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Medium | Writing | UI-24 | Open |
+
+**Steps**
+1. Open `/writing` and choose Task 2
+2. Scroll through the list
+
+**Expected:** each task has a name that tells it apart from the others.
+
+**Actual:** many rows are the same. For example, four rows say "Education, 40 phút, 250 từ, Giáo dục". All 88 tasks are on one page, so it is hard to find a task again.
+
+![Four equal "Environment" rows](images/BUG-18-same-names.jpg)
+
+**Suggested fix:** show the first words of the question in each row, and load the list in parts, like the reading list.
+
+<a id="bug-19"></a>
+## BUG-19: Wrong task type on a writing question
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Medium | Writing, content | UI-25 | Open |
+
+**Steps**
+1. Open `/writing/wp0`
+2. Compare the title with the question
+
+**Expected:** the title says "Discussion", because the question asks to discuss both views.
+
+**Actual:** the title is "Task 2 · Opinion". Learners may prepare the wrong essay structure.
+
+!["Opinion" title on a "discuss both views" question](images/BUG-19-wrong-type.jpg)
+
+**Suggested fix:** correct the label, and check the other "Opinion" tasks.
+
+<a id="bug-20"></a>
+## BUG-20: Internal notes are visible to learners
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | Content | UI-32, UI-54 | Open |
+
+**Steps**
+1. Open `/sources` and `/cloze`
+2. Read the small text
+
+**Expected:** text is in Vietnamese and written for learners.
+
+**Actual:** `/sources` shows English work notes, such as "reconcile official 957 items with current 959". `/cloze` says "Nội dung bản nháp Batch01".
+
+![Work notes on the sources page](images/BUG-20-internal-notes.jpg)
+
+**Suggested fix:** rewrite these lines in simple Vietnamese.
+
+<a id="bug-21"></a>
+## BUG-21: Listening answers have no capital letters
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | Listening, content | UI-21 | Open |
+
+**Steps**
+1. Submit `/listening/0`
+2. Read the answers
+
+**Expected:** "Clarke", "North" and "15 September".
+
+**Actual:** "clarke", "north" and "15 september". Learners may copy the wrong form.
+
+![Answers in small letters](images/BUG-09-empty-submit.jpg)
+
+**Suggested fix:** store the answers with capital letters, and ignore upper and lower case only when checking.
+
+<a id="bug-22"></a>
+## BUG-22: Mock test shows answered questions as the score of a part
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Medium | Medium | Mock test | TC-85, UI-65 | Open |
+
+**Steps**
+1. Open `/tests/mock` and start Listening
+2. In part 1, give 9 right answers and 1 wrong answer
+3. Submit and confirm
+
+**Expected:** the "Part 1" button shows 9/10, the same as the total result.
+
+**Actual:** the total is right (9/40), but the button says "Part 1 · 10/10". With 3 wrong answers, it says 3/10 while the total is 0/40. The button counts answered questions, so learners think they got a better score.
+
+![Total is 9/40, but part 1 says 10/10](images/BUG-22-part-score.jpg)
+
+**Suggested fix:** after submitting, show the number of right answers for each part.
+
+<a id="bug-23"></a>
+## BUG-23: Submit button in mock writing is off without a reason
+
+| Severity | Priority | Area | Test case | Status |
+|---|---|---|---|---|
+| Low | Low | Mock test, writing | TC-86, UI-67 | Open |
+
+**Steps**
+1. Open `/tests/mock` and start Writing
+2. Write 18 words in Task 1 and 12 words in Task 2
+3. Try to submit
+
+**Expected:** the text is accepted, or the page says how many words are needed to submit. The single writing exercises accept a text of any length.
+
+**Actual:** the button stays off with no explanation. It works with 49 and 51 words, so there is a hidden limit.
+
+![Button is off and gives no reason](images/BUG-23-button-off.jpg)
+
+**Suggested fix:** show the limit next to the button, or allow short texts with a warning.
