@@ -22,7 +22,8 @@ async function mockAuth(page, name, { status = 200, body = {}, delay = 0 } = {})
 }
 
 const username = (page) => page.getByLabel('Tên đăng nhập');
-const password = (page) => page.locator('input[type="password"]');
+const password = (page) => page.locator('#password');
+const password2 = (page) => page.getByLabel('Nhập lại mật khẩu');
 const alert = (page) => page.locator('form [role="alert"]');
 
 const optionsUnder = (page, heading) =>
@@ -67,4 +68,4 @@ async function knownBug(id, { expected, actual }) {
   await actual();
 }
 
-module.exports = { API, mockAuth, username, password, alert, optionsUnder, startAsGuest, savedTarget, targetRow, waitForSaved, knownBug };
+module.exports = { API, mockAuth, username, password, password2, alert, optionsUnder, startAsGuest, savedTarget, targetRow, waitForSaved, knownBug };

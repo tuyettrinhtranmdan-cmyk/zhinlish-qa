@@ -34,6 +34,7 @@ async function signIn(page, path, id) {
   if (path) await page.goto(path);
   await page.locator('#username').fill(`user_${id}`);
   await page.locator('#password').fill('mocked-password');
+  if (await page.locator('#password2').count()) await page.locator('#password2').fill('mocked-password');
   await page.locator('form button.primary').click();
   await expect(page).not.toHaveURL(/\/(login|register)/);
 }

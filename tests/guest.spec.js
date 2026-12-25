@@ -94,4 +94,24 @@ test.describe('Guest mode', () => {
       await expect(page.getByRole('heading', { name: 'Không tìm thấy' })).toBeVisible();
     });
   }
+
+  test('TC-92 keyboard focus stays in an open pop-up', async ({ page }) => {
+    await startAsGuest(page);
+    await page.goto('/settings');
+    const row = page.getByRole('button', { name: /^Giọng đọc tiếng Anh/ });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    const box = page.getByRole('dialog', { name: 'Giọng đọc tiếng Anh' });
+    await expect(box).toBeVisible();
+    const inside = () => box.evaluate((el) => el.contains(document.activeElement));
+    for (const key of ['Tab', 'Shift+Tab']) {
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press(key);
+        expect(await inside(), `${key} press ${i + 1}`).toBe(true);
+      }
+    }
+    await page.keyboard.press('Escape');
+    await expect(box).toBeHidden();
+    await expect(row).toBeFocused();
+  });
 });

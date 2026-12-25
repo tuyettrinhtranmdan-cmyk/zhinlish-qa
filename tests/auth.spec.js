@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { mockAuth, username, password, alert } = require('./helpers');
+const { mockAuth, username, password, password2, alert } = require('./helpers');
 
 const loginBtn = (page) => page.getByRole('button', { name: 'Đăng nhập' });
 const registerBtn = (page) => page.getByRole('button', { name: 'Tạo tài khoản' });
@@ -117,10 +117,29 @@ test.describe('Register', () => {
       await page.getByLabel('Tên gọi').fill('Test');
       await username(page).fill('test_user');
       await password(page).pressSequentially('a'.repeat(length));
+      await password2(page).fill('a'.repeat(length));
       await registerBtn(page).click();
       if (requests) await expect(alert(page)).toHaveText('mocked');
       else await expect(password(page)).toBeFocused();
       expect(sent).toHaveLength(requests);
     });
   }
+
+  test('TC-93 the two passwords must be the same', async ({ page }) => {
+    const sent = await mockAuth(page, 'register', { status: 409, body: { detail: 'mocked' } });
+    await username(page).fill('test_user');
+    await password(page).fill('password-1');
+    await registerBtn(page).click();
+    await expect(alert(page)).toHaveText('Bạn chưa nhập lại mật khẩu.');
+    await password2(page).fill('password-2');
+    await registerBtn(page).click();
+    await expect(alert(page)).toHaveText('Hai mật khẩu chưa giống nhau.');
+    await expect(password2(page)).toBeFocused();
+    expect(sent).toHaveLength(0);
+
+    await password2(page).fill('password-1');
+    await registerBtn(page).click();
+    await expect(alert(page)).toHaveText('mocked');
+    expect(sent).toHaveLength(1);
+  });
 });
