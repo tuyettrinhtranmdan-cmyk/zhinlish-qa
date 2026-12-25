@@ -27,7 +27,8 @@ test('TC-101 a new learner gets one clear next step and no topic label', async (
 
 test('TC-102 Education learners get words and an exercise on the same topic, after due words', async ({ page }) => {
   await studyTopic(page, 'Education', 4);
-  await expect(plan(page).locator('.nextstep a')).toHaveText(/Ôn 4 từ đến hạn · Common Words/);
+  await expect(plan(page).locator('.nextstep')).toContainText('Bước tiếp theo · Common Words');
+  await expect(plan(page).locator('.nextstep a')).toHaveText(/Ôn 4 từ đến hạn/);
   await expect(plan(page).getByText('Cùng chủ đề', { exact: true })).toHaveCount(2);
   const reading = await plan(page).locator('a[href^="/reading/"]').getAttribute('href');
   const topic = await page.evaluate((i) => JSON.parse(localStorage.getItem('bloom-content')).reads[i].topic, Number(reading.split('/')[2]));
