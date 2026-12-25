@@ -10,6 +10,6 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci && npx playwright install --with-deps chromium && node shots.js
       - run: |
-          cd out && git init -q -b retest-images && git add -A
+          cd out && git init -q -b retest-ai && git add -A
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm shots
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" retest-images
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" retest-ai
