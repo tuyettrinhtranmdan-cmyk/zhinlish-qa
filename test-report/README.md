@@ -15,7 +15,7 @@
 
 The first round found 24 bugs. 22 are now closed after a retest on the live site, including the two high ones: the crash when a new user saves a first word (BUG-24) and the lost essay after a reload (BUG-08). Two more, BUG-10 and BUG-16, are fixed but still need a check on an iPhone, so their 3 cases count as not run.
 
-Round 2 repeated every failed case and all automated tests. Manual cases that passed in round 1 were not repeated.
+Round 2 repeated every failed case and all automated tests. Manual cases that passed in round 1 were not repeated, except for settings: the page got a new layout after round 2, so UI-55, UI-59, UI-60, TC-66 and TC-67 were run again on it, together with all automated tests.
 
 | Area | Total | Passed | Failed | Not run |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Round 2 repeated every failed case and all automated tests. Manual cases that pa
 
 ![HTML report of the run](playwright-report.png)
 
-[Run on GitHub Actions](https://github.com/tuyettrinhtranmdan-cmyk/zhinlish-qa/actions/runs/51739511768) · [HTML report](../../../tree/playwright-report)
+[Run on GitHub Actions](https://github.com/tuyettrinhtranmdan-cmyk/zhinlish-qa/actions/runs/51744815653) · [HTML report](../../../tree/playwright-report)
 
 In round 1, eight tests watched open bugs with the `@known-bug` tag. After the fixes they became normal checks, and 7 new tests were added for the other fixed bugs. The first run of round 1 failed at TC-57 and showed a real crash, which became BUG-24.
 
