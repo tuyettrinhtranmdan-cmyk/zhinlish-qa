@@ -1,6 +1,6 @@
 # Bug reports
 
-24 bugs: 23 open, 1 closed. BUG-01 to BUG-05 were found on 24 Dec 2026 and checked again on 25 Dec 2026. The others were found on 25 Dec 2026. They were tested on the live site in a Chromium-based browser set to English. BUG-10 was seen on an iPhone; BUG-15 and BUG-16 were seen on both.
+24 bugs: 0 open, 2 fixed and waiting for a retest on an iPhone, 22 closed. They were found on 24 and 25 Dec 2026, fixed, and tested again on the live site on 25 Dec 2026. The pictures show the app before the fixes. All tests used a Chromium-based browser set to English. BUG-10, BUG-15 and BUG-16 were also seen on an iPhone.
 
 <a id="bug-01"></a>
 ## BUG-01: "abc@gmail" gives a half-English technical error on register
@@ -33,7 +33,7 @@
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | Medium | Access | TC-30, UI-61 to UI-63 | Open |
+| Medium | Medium | Access | TC-30, UI-61 to UI-63 | Closed |
 
 **Steps**
 1. Sign out and open https://bloomenglish.vercel.app/khong-ton-tai
@@ -51,12 +51,14 @@
 
 **Suggested fix:** add a Vietnamese 404 page in the app's style, and skip the login redirect there.
 
+**Retest, 25 Dec 2026:** TC-30 (Playwright) and UI-62 to UI-64 passed, in light and dark mode. The page is now in Vietnamese, English or Korean.
+
 <a id="bug-03"></a>
 ## BUG-03: Requested page is lost when login is needed
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Medium | Access | TC-29 | Open |
+| Low | Medium | Access | TC-29 | Closed |
 
 **Steps**
 1. Sign out
@@ -69,12 +71,14 @@
 
 **Note:** the redirect was checked in the browser. The step after login was read from the app code on 24 Dec 2026 and still needs a check with a test account.
 
+**Retest, 25 Dec 2026:** TC-29 (Playwright) passed: `/lessons` leads to `/login?next=%2Flessons`, and the page opens after starting guest mode. An outside address in the link is ignored. The same step with a real account still waits for a test account.
+
 <a id="bug-04"></a>
 ## BUG-04: Login and register have the same page title
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | General | TC-31 | Open |
+| Low | Low | General | TC-31 | Closed |
 
 **Steps**
 1. Open `/login`, then `/register`
@@ -84,12 +88,14 @@
 
 **Actual:** both are "Zhinlish · Học tiếng Anh cùng Zhin". Screen reader users and people with several tabs open cannot tell the pages apart (WCAG 2.4.2).
 
+**Retest, 25 Dec 2026:** TC-31 (Playwright) passed: "Đăng nhập · Zhinlish" and "Tạo tài khoản · Zhinlish".
+
 <a id="bug-05"></a>
 ## BUG-05: Browser validation messages are in English
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | General | TC-32, UI-02 | Open |
+| Low | Low | General | TC-32, UI-02 | Closed |
 
 **Steps**
 1. Use a browser set to English
@@ -103,12 +109,14 @@
 
 **Suggested fix:** use the app's own Vietnamese messages instead of the browser's.
 
+**Retest, 25 Dec 2026:** TC-32 (Playwright) and UI-02 passed: "Bạn chưa nhập tên đăng nhập."
+
 <a id="bug-06"></a>
 ## BUG-06: Target band is changed without telling the user
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | Medium | Guest mode, goal page | TC-20 | Open |
+| Medium | Medium | Guest mode, goal page | TC-20 | Closed |
 
 **Steps**
 1. Open `/login` and click "Dùng thử ngay"
@@ -132,12 +140,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** turn off targets that are not above the current band, and use the same rule on the settings page.
 
+**Retest, 25 Dec 2026:** TC-20 (Playwright) passed. Targets that are not above the current band are off, and a message says when the target moves. Settings use the same rule.
+
 <a id="bug-07"></a>
 ## BUG-07: Screen readers cannot tell which band is selected
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | Low | Goal page, settings | TC-37 | Open |
+| Medium | Low | Goal page, settings | TC-37 | Closed |
 
 **Steps**
 1. Start guest mode and stop at the goal page
@@ -150,12 +160,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** add `aria-pressed`, or use radio buttons.
 
+**Retest, 25 Dec 2026:** TC-37 (Playwright) passed: the chosen band has `aria-pressed="true"`.
+
 <a id="bug-08"></a>
 ## BUG-08: Writing draft is lost after a reload
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| High | High | Writing | TC-50 | Open |
+| High | High | Writing | TC-50 | Closed |
 
 **Steps**
 1. Start guest mode and open `/writing/wp0`
@@ -170,12 +182,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** save the draft a moment after each change, and when the page is hidden.
 
+**Retest, 25 Dec 2026:** TC-50 (Playwright) passed, with a reload right after typing.
+
 <a id="bug-09"></a>
 ## BUG-09: Listening exercise can be submitted with no answers
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | High | Listening | TC-45 | Open |
+| Medium | High | Listening | TC-45 | Closed |
 
 **Steps**
 1. Open `/listening/0`
@@ -190,12 +204,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** use the same rule as the reading exercise.
 
+**Retest, 25 Dec 2026:** TC-45 (Playwright) passed: the button stays off until all answers are filled in.
+
 <a id="bug-10"></a>
 ## BUG-10: Time boxes overlap in settings on iPhone
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | Medium | Settings, notifications | UI-56 | Open |
+| Medium | Medium | Settings, notifications | UI-56 | Fixed, needs a retest on an iPhone |
 
 **Steps**
 1. Log in on an iPhone
@@ -209,12 +225,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** allow the boxes to shrink (`min-width: 0`) and remove the default iOS style of time inputs. The cause still needs a check in the code.
 
+**Retest, 25 Dec 2026:** the boxes no longer overlap in a desktop browser at 375 px, but the bug was seen on an iPhone, so it stays here until it is checked on one.
+
 <a id="bug-11"></a>
 ## BUG-11: Notebook cannot find its own example "cái muôi"
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | Medium | Notebook | TC-53 | Open |
+| Medium | Medium | Notebook | TC-53 | Closed |
 
 **Steps**
 1. Open `/notebook`
@@ -228,12 +246,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** search word by word, or ignore words such as "cái" and "con".
 
+**Retest, 25 Dec 2026:** TC-53 (Playwright) passed.
+
 <a id="bug-12"></a>
 ## BUG-12: The same word can be saved twice in the notebook
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | Low | Notebook | TC-57 | Open |
+| Medium | Low | Notebook | TC-57 | Closed |
 
 **Steps**
 1. Open `/notebook` and search for "qtestword"
@@ -248,12 +268,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** check the user's own words before saving, and include them in the search.
 
+**Retest, 25 Dec 2026:** TC-57 (Playwright) passed: a message is shown, one row stays in the list, and the search finds the user's own words.
+
 <a id="bug-13"></a>
 ## BUG-13: AI answers show raw asterisks
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Medium | AI Studio | TC-61 | Open |
+| Low | Medium | AI Studio | TC-61 | Closed |
 
 **Steps**
 1. Open `/ai` and ask "Phân biệt affect và effect"
@@ -267,12 +289,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** use a full Markdown library to show the answers.
 
+**Retest, 25 Dec 2026:** UI-45 and UI-46 passed with a new AI answer.
+
 <a id="bug-14"></a>
 ## BUG-14: Icons touch the edge of the card on the test pages
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | Tests | UI-15, UI-16, UI-17, UI-19 | Open |
+| Low | Low | Tests | UI-15, UI-16, UI-17, UI-19 | Closed |
 
 **Steps**
 1. Open `/tests`, `/tests/mini/1` and `/tests/mock`
@@ -286,12 +310,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** use the same side padding as the other lists.
 
+**Retest, 25 Dec 2026:** UI-15 to UI-17 and UI-19 passed.
+
 <a id="bug-15"></a>
 ## BUG-15: Theme buttons are under the wrong label in settings
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | Settings | UI-55, UI-57 | Open |
+| Low | Low | Settings | UI-55, UI-57 | Closed |
 
 **Steps**
 1. Open `/settings`
@@ -305,12 +331,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** add a label "Giao diện" and move the speed label below the theme buttons.
 
+**Retest, 25 Dec 2026:** UI-55 passed: the theme and the voice have their own labels.
+
 <a id="bug-16"></a>
 ## BUG-16: Hint text is cut off in small boxes
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Medium | Settings, notebook | UI-41, UI-58 | Open |
+| Low | Medium | Settings, notebook | UI-41, UI-58 | Fixed, needs a retest on an iPhone |
 
 **Steps**
 1. Log in on an iPhone and open "Tài khoản" in `/settings`
@@ -324,12 +352,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** put the rule in a line under the box, and place the two boxes one above the other on phones.
 
+**Retest, 25 Dec 2026:** UI-41 passed (search hint in the notebook). The password rule is now in a line under the box; this part still needs a check on an iPhone.
+
 <a id="bug-17"></a>
 ## BUG-17: Search word stays when the notebook tab changes
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | Notebook | TC-56 | Open |
+| Low | Low | Notebook | TC-56 | Closed |
 
 **Steps**
 1. Open `/notebook` and search for a word that does not exist
@@ -343,12 +373,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** clear the search when the tab changes.
 
+**Retest, 25 Dec 2026:** TC-56 (Playwright) passed.
+
 <a id="bug-18"></a>
 ## BUG-18: Writing tasks have the same names
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Medium | Writing | UI-24 | Open |
+| Low | Medium | Writing | UI-24 | Closed |
 
 **Steps**
 1. Open `/writing` and choose Task 2
@@ -362,12 +394,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** show the first words of the question in each row, and load the list in parts, like the reading list.
 
+**Retest, 25 Dec 2026:** UI-24 passed: each row starts with the question, and the list loads 10 tasks at a time.
+
 <a id="bug-19"></a>
 ## BUG-19: Wrong task type on a writing question
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Medium | Writing, content | UI-25 | Open |
+| Low | Medium | Writing, content | UI-25 | Closed |
 
 **Steps**
 1. Open `/writing/wp0`
@@ -381,12 +415,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** correct the label, and check the other "Opinion" tasks.
 
+**Retest, 25 Dec 2026:** UI-25 passed. All tasks that ask to discuss both views now say "Discussion".
+
 <a id="bug-20"></a>
 ## BUG-20: Internal notes are visible to learners
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | Content | UI-32, UI-54 | Open |
+| Low | Low | Content | UI-32, UI-54 | Closed |
 
 **Steps**
 1. Open `/sources` and `/cloze`
@@ -400,12 +436,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** rewrite these lines in simple Vietnamese.
 
+**Retest, 25 Dec 2026:** UI-32 and UI-54 passed.
+
 <a id="bug-21"></a>
 ## BUG-21: Listening answers have no capital letters
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | Listening, content | UI-21 | Open |
+| Low | Low | Listening, content | UI-21 | Closed |
 
 **Steps**
 1. Submit `/listening/0`
@@ -419,12 +457,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** store the answers with capital letters, and ignore upper and lower case only when checking.
 
+**Retest, 25 Dec 2026:** UI-21 passed: "Clarke", "North" and "15 September".
+
 <a id="bug-22"></a>
 ## BUG-22: Mock test shows answered questions as the score of a part
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Medium | Medium | Mock test | TC-85, UI-65 | Open |
+| Medium | Medium | Mock test | TC-85, UI-65 | Closed |
 
 **Steps**
 1. Open `/tests/mock` and start Listening
@@ -439,12 +479,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** after submitting, show the number of right answers for each part.
 
+**Retest, 25 Dec 2026:** TC-85 (Playwright) passed. UI-65 passed with 5 right answers: the result is 5/40 and the button says "Part 1 · 5/10".
+
 <a id="bug-23"></a>
 ## BUG-23: Submit button in mock writing is off without a reason
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| Low | Low | Mock test, writing | TC-86, UI-67 | Open |
+| Low | Low | Mock test, writing | TC-86, UI-67 | Closed |
 
 **Steps**
 1. Open `/tests/mock` and start Writing
@@ -459,12 +501,14 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 
 **Suggested fix:** show the limit next to the button, or allow short texts with a warning.
 
+**Retest, 25 Dec 2026:** TC-86 (Playwright) and UI-67 passed: the page says that 20 words in one task are needed.
+
 <a id="bug-24"></a>
 ## BUG-24: App crashes when a new user adds their own first word
 
 | Severity | Priority | Area | Test case | Status |
 |---|---|---|---|---|
-| High | High | Notebook | TC-87 | Open |
+| High | High | Notebook | TC-87 | Closed |
 
 **Steps**
 1. Start guest mode, so the notebook is empty
@@ -478,3 +522,6 @@ In both wrong cases, the saved target is the current band plus 0.5. The settings
 ![Left: before saving. Right: after saving](images/BUG-24-crash.jpg)
 
 **Suggested fix:** create the empty list of own words before adding the first one, and add an error page in Vietnamese with a reload button.
+
+**Retest, 25 Dec 2026:** TC-87 (Playwright) passed.
+

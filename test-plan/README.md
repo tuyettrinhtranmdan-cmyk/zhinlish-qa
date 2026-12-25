@@ -67,7 +67,7 @@ Risk decides the order of testing.
 - Every failed case has a bug report
 - Regular automated tests pass with no flaky ones; `@known-bug` tests still show their bug and nothing else
 
-**Status on 25 Dec 2026: not met.** BUG-08 and BUG-24 (high) are open, and some high-priority cases still need a test account. See the [test report](../test-report/README.md).
+**Status on 25 Dec 2026, after the retest: not met yet.** No high-severity bug is open and all automated tests pass, but some high-priority cases still need a test account or a phone with sound. See the [test report](../test-report/README.md).
 
 ## Bug severity
 
