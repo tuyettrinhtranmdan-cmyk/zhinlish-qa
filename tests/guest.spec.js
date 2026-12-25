@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { optionsUnder, startAsGuest, savedTarget, waitForSaved } = require('./helpers');
+const { optionsUnder, startAsGuest, savedTarget, targetRow, waitForSaved } = require('./helpers');
 
 // Guest data lives only in this browser, so these tests leave nothing on the server.
 test.describe('Guest mode', () => {
@@ -27,20 +27,23 @@ test.describe('Guest mode', () => {
     await page.getByRole('button', { name: 'Bắt đầu học' }).click();
     await waitForSaved(page);
     expect(await savedTarget(page)).toBe('6.5');
-    await expect(optionsUnder(page, 'Mục tiêu').filter({ hasText: '6.0' })).toBeDisabled();
+    await targetRow(page).click();
+    await expect(page.getByRole('radio', { name: '6.0' })).toBeDisabled();
   });
 
   test('TC-37 the chosen band is marked for screen readers', async ({ page }) => {
     await startAsGuest(page);
     await page.goto('/settings');
-    await expect(optionsUnder(page, 'Mục tiêu').filter({ hasText: '7.5' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(optionsUnder(page, 'Mục tiêu').filter({ hasText: '7.0' })).toHaveAttribute('aria-pressed', 'false');
+    await targetRow(page).click();
+    await expect(page.getByRole('radio', { name: '7.5' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: '7.0' })).not.toBeChecked();
   });
 
   test('TC-21 keeps a target changed in settings', async ({ page }) => {
     await startAsGuest(page);
     await savedTarget(page);
-    await optionsUnder(page, 'Mục tiêu').filter({ hasText: '6.5' }).click();
+    await targetRow(page).click();
+    await page.getByRole('radio', { name: '6.5' }).click();
     await waitForSaved(page);
     expect(await savedTarget(page)).toBe('6.5');
   });

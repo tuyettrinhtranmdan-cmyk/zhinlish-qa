@@ -52,11 +52,11 @@ async function startAsGuest(page, { current = '4.5', target = '7.5' } = {}) {
   await waitForSaved(page);
 }
 
+const targetRow = (page) => page.getByRole('button', { name: /^Band mục tiêu/ });
+
 async function savedTarget(page) {
   await page.goto('/settings');
-  const chosen = optionsUnder(page, 'Mục tiêu').and(page.locator('[aria-pressed="true"]'));
-  await expect(chosen).toHaveCount(1);
-  return (await chosen.textContent()).trim();
+  return (await targetRow(page).textContent()).replace('Band mục tiêu', '').trim();
 }
 
 // Checks a bug that is still open. The test passes only while the app shows exactly
@@ -67,4 +67,4 @@ async function knownBug(id, { expected, actual }) {
   await actual();
 }
 
-module.exports = { API, mockAuth, username, password, alert, optionsUnder, startAsGuest, savedTarget, waitForSaved, knownBug };
+module.exports = { API, mockAuth, username, password, alert, optionsUnder, startAsGuest, savedTarget, targetRow, waitForSaved, knownBug };
