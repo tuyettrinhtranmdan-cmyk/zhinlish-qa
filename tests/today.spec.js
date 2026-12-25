@@ -40,3 +40,17 @@ test('TC-103 other topics are not moved to Education', async ({ page }) => {
   await expect(plan(page)).toContainText('Work & Careers');
   await expect(plan(page).getByText('Cùng chủ đề', { exact: true })).toHaveCount(0);
 });
+
+test('TC-105 the reason matches the day when the exercise was on another topic (BUG-33)', async ({ page }) => {
+  await studyTopic(page, 'Education');
+  await expect(plan(page)).toContainText('nên bài luyện hôm nay cũng cùng chủ đề');
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('bloom-state'));
+    state.history.push({ ts: Date.now(), type: 'reading', title: 'Reading · Smartphones and sleep', detail: '', status: 'done' });
+    localStorage.setItem('bloom-state', JSON.stringify(state));
+  });
+  await page.reload();
+  await expect(plan(page)).toContainText('Đã làm: Smartphones and sleep');
+  await expect(plan(page)).toContainText('nên từ mới hôm nay thuộc chủ đề này');
+  await expect(plan(page)).not.toContainText('nên bài luyện hôm nay cũng cùng chủ đề');
+});
