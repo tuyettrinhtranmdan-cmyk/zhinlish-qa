@@ -7,7 +7,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 
 /** A small server in memory: progress per account, and tokens that can expire. */
 async function mockApi(page, states) {
-  const db = { states, expired: new Set(), puts: [] };
+  const db = { states, expired: new Set(), puts: [], versions: {} };
   const answer = (route, status, json) => route.fulfill({ status, headers: cors, json });
   const idOf = (route) => JSON.parse(Buffer.from((route.request().headers().authorization || '').split('.')[1] || 'e30', 'base64url')).sub;
   const known = (route) => { const id = idOf(route); return id && !db.expired.has(id) ? id : null; };
@@ -22,8 +22,16 @@ async function mockApi(page, states) {
     if (r.request().method() === 'OPTIONS') return answer(r, 200, {});
     const id = known(r);
     if (!id) return answer(r, 401, { detail: 'expired' });
-    if (r.request().method() === 'PUT') { const { data } = r.request().postDataJSON(); db.puts.push({ id, data }); db.states[id] = { ...data, profile: { ...db.states[id]?.profile, ...data.profile } }; }
-    return answer(r, 200, { data: db.states[id] || {}, version: 1, merged: false });
+    const version = db.versions[id] || 1;
+    if (r.request().method() !== 'PUT') return answer(r, 200, { data: db.states[id] || {}, version, merged: false });
+    // Same rule as the real server: replace the data if the version matches, merge it if not
+    const { data, base_version } = r.request().postDataJSON();
+    const merged = base_version !== version && !!db.states[id];
+    const old = db.states[id] || {};
+    db.puts.push({ id, data });
+    db.states[id] = merged ? { ...data, cards: { ...old.cards, ...data.cards }, profile: { ...old.profile, ...data.profile } } : data;
+    db.versions[id] = version + 1;
+    return answer(r, 200, { data: db.states[id], version: version + 1, merged });
   });
   return db;
 }
@@ -79,4 +87,32 @@ test.describe('Two accounts in one browser', () => {
     await expect.poll(() => db.states[1].profile.lang).toBe('en');
     expect(db.states[1].profile).toMatchObject({ onboarded: true, target: 8 });
   });
+});
+
+test('TC-95 an old tab does not undo progress from a newer tab', async ({ page, context }) => {
+  const db = await mockApi(context, { 1: progress() });
+  await signIn(page, '/login', 1);
+  const oldTab = await context.newPage();
+  await oldTab.goto('/revise');
+  await expect(oldTab.getByRole('radio', { name: '20 từ' })).toBeVisible();
+
+  // Newer tab: finish a grammar topic and change the target band
+  await page.goto('/grammar/conj');
+  await page.getByRole('button', { name: /câu luyện tập/ }).click();
+  for (let i = 0; i < 5; i++) {
+    await page.locator('button.opt').first().click();
+    await page.locator('.fbpop button').last().click();
+  }
+  await expect(page.getByText(/Kết quả/).first()).toBeVisible();
+  await page.goto('/settings');
+  await page.getByRole('button', { name: /^Band mục tiêu/ }).click();
+  await page.getByRole('radio', { name: '6.5' }).click();
+  await expect.poll(() => db.states[1].profile.target).toBe(6.5);
+
+  // Old tab: change one setting only
+  await oldTab.getByRole('radio', { name: '20 từ' }).click();
+  await expect.poll(() => db.states[1].profile.reviewN).toBe(20);
+  expect(db.states[1].profile.target).toBe(6.5);
+  expect(db.states[1].best['g:conj'].n).toBe(1);
+  expect(Object.keys(db.states[1].cards)).toHaveLength(2);
 });
