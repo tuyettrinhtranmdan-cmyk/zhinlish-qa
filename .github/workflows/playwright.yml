@@ -5,6 +5,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to save the report
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,3 +20,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: playwright-report, path: playwright-report }
+      # Keeps the latest HTML report in its own branch
+      - name: Save the report in the playwright-report branch
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          cd playwright-report
+          git init -q -b playwright-report
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Report for ${{ github.sha }}, run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" playwright-report
