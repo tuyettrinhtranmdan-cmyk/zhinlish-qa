@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { optionsUnder, startAsGuest, savedTarget, waitForSaved, knownBug } = require('./helpers');
+const { optionsUnder, startAsGuest, savedTarget, waitForSaved } = require('./helpers');
 
 // Guest data lives only in this browser, so these tests leave nothing on the server.
 test.describe('Guest mode', () => {
@@ -13,13 +13,28 @@ test.describe('Guest mode', () => {
     expect(await savedTarget(page)).toBe('6.0');
   });
 
-  test('TC-20 target below the current band is not changed silently', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-06' } }, async ({ page }) => {
-    await startAsGuest(page, { current: '6.0', target: '5.5' });
-    const target = await savedTarget(page);
-    await knownBug('BUG-06', {
-      expected: async () => expect(target).toBe('5.5'),
-      actual: async () => expect(target).toBe('6.5'),
-    });
+  test('TC-20 a target that is not above the current band cannot be chosen', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByRole('button', { name: 'Dùng thử ngay' }).click();
+    const current = optionsUnder(page, 'Band hiện tại (ước lượng)');
+    const target = optionsUnder(page, 'Band mục tiêu');
+    await target.filter({ hasText: '5.5' }).click();
+    await current.filter({ hasText: '6.0' }).click();
+    // BUG-06: the target was raised with no message
+    await expect(page.getByText('Đã chuyển mục tiêu lên 6.5')).toBeVisible();
+    await expect(target.filter({ hasText: '6.5' })).toHaveAttribute('aria-pressed', 'true');
+    for (const band of ['5.5', '6.0']) await expect(target.filter({ hasText: band })).toBeDisabled();
+    await page.getByRole('button', { name: 'Bắt đầu học' }).click();
+    await waitForSaved(page);
+    expect(await savedTarget(page)).toBe('6.5');
+    await expect(optionsUnder(page, 'Mục tiêu').filter({ hasText: '6.0' })).toBeDisabled();
+  });
+
+  test('TC-37 the chosen band is marked for screen readers', async ({ page }) => {
+    await startAsGuest(page);
+    await page.goto('/settings');
+    await expect(optionsUnder(page, 'Mục tiêu').filter({ hasText: '7.5' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(optionsUnder(page, 'Mục tiêu').filter({ hasText: '7.0' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('TC-21 keeps a target changed in settings', async ({ page }) => {

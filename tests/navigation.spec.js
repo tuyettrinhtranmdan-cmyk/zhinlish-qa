@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { knownBug } = require('./helpers');
+const { mockAuth } = require('./helpers');
 
 const PRIVATE = ['/', '/lessons', '/practice', '/revise', '/tests', '/ai', '/notebook', '/garden', '/settings', '/admin'];
 
@@ -11,27 +11,43 @@ for (const path of PRIVATE) {
   });
 }
 
-test('TC-30 unknown address shows a "not found" page', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-02' } }, async ({ page }) => {
+test('TC-30 unknown address shows a "not found" page', async ({ page }) => {
   const res = await page.goto('/khong-ton-tai');
   expect(res.status()).toBe(404);
-  const redirected = await page.waitForURL(/\/login/, { timeout: 5000 }).then(() => true, () => false);
-  await knownBug('BUG-02', {
-    expected: async () => expect(redirected).toBe(false),
-    actual: () => expect(page.getByRole('heading', { name: 'Chào mừng trở lại' })).toBeVisible(),
-  });
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible(); // BUG-02
+  await expect(page).toHaveURL(/khong-ton-tai$/);
+  await page.getByRole('link', { name: 'Về trang chủ' }).click();
+  await expect(page).toHaveURL(/\/login$/);
 });
 
-test('TC-31 login and register have different page titles', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-04' } }, async ({ page }) => {
+test('TC-31 login and register have different page titles', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.getByRole('heading', { name: 'Chào mừng trở lại' })).toBeVisible();
-  const login = await page.title();
-  await page.goto('/register');
-  await expect(page.getByRole('heading', { name: 'Tạo tài khoản' })).toBeVisible();
-  const register = await page.title();
-  await knownBug('BUG-04', {
-    expected: async () => expect(register).not.toBe(login),
-    actual: async () => expect(register).toBe(login),
-  });
+  await expect(page).toHaveTitle('Đăng nhập · Zhinlish'); // BUG-04
+  await page.getByRole('link', { name: 'Đăng ký' }).click();
+  await expect(page).toHaveTitle('Tạo tài khoản · Zhinlish');
+});
+
+test('TC-29 the requested page opens after login', async ({ page }) => {
+  await page.goto('/lessons');
+  await expect(page).toHaveURL(/\/login\?next=%2Flessons$/); // BUG-03
+  await page.getByRole('button', { name: 'Dùng thử ngay' }).click();
+  await page.getByRole('button', { name: 'Bắt đầu học' }).click();
+  await expect(page).toHaveURL(/\/lessons$/);
+});
+
+test('TC-29 an outside address in the login link is ignored', async ({ page }) => {
+  await page.goto('/login?next=//example.com');
+  await page.getByRole('button', { name: 'Dùng thử ngay' }).click();
+  await page.getByRole('button', { name: 'Bắt đầu học' }).click();
+  await expect(page.getByRole('heading', { name: 'Hôm nay học gì?' })).toBeVisible();
+});
+
+test('TC-32 empty boxes show a message in Vietnamese', async ({ page }) => {
+  const sent = await mockAuth(page, 'login');
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await expect(page.locator('form [role="alert"]')).toHaveText('Bạn chưa nhập tên đăng nhập.'); // BUG-05
+  expect(sent).toHaveLength(0);
 });
 
 for (const [id, width, height] of [['TC-33', 375, 812], ['TC-34', 320, 568]]) {

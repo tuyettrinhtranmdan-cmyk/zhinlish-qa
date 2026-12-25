@@ -52,25 +52,11 @@ async function startAsGuest(page, { current = '4.5', target = '7.5' } = {}) {
   await waitForSaved(page);
 }
 
-// The selected button has no accessible state (BUG-07), so find it by its color.
 async function savedTarget(page) {
   await page.goto('/settings');
-  const buttons = optionsUnder(page, 'Mục tiêu');
-  await expect(buttons).toHaveCount(6);
-  const read = () => buttons.evaluateAll((all) => {
-    const color = (b) => getComputedStyle(b).backgroundColor;
-    const odd = all.filter((b) => all.filter((x) => color(x) === color(b)).length === 1);
-    return odd.map((b) => b.textContent.trim()).join();
-  });
-  // The page fades in, so read until two results in a row are the same
-  let last;
-  await expect(async () => {
-    const before = last;
-    last = await read();
-    expect(last).not.toBe('');
-    expect(last).toBe(before);
-  }).toPass({ intervals: [300], timeout: 15_000 });
-  return last;
+  const chosen = optionsUnder(page, 'Mục tiêu').and(page.locator('[aria-pressed="true"]'));
+  await expect(chosen).toHaveCount(1);
+  return (await chosen.textContent()).trim();
 }
 
 // Checks a bug that is still open. The test passes only while the app shows exactly

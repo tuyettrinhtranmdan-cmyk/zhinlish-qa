@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { startAsGuest, waitForSaved, knownBug } = require('./helpers');
+const { startAsGuest, waitForSaved } = require('./helpers');
 
 test.beforeEach(async ({ page }) => { await startAsGuest(page); });
 
@@ -16,25 +16,18 @@ test('TC-49 writing draft is kept after the back button', async ({ page }) => {
   await expect(essay(page)).toHaveValue(TEXT);
 });
 
-test('TC-50 writing draft is kept after a reload', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-08' } }, async ({ page }) => {
+test('TC-50 writing draft is kept after a reload', async ({ page }) => {
   await page.goto('/writing/wp0');
   await essay(page).fill(TEXT);
-  // Typing starts the 40-minute timer: give the draft 10 seconds to save itself
-  await expect(page.getByText(/^39:(50|[0-4]\d)$/)).toBeVisible({ timeout: 20_000 });
+  // BUG-08: the draft was lost. Reload at once, because the app also saves when the page closes
   await page.reload();
-  await knownBug('BUG-08', {
-    expected: () => expect(essay(page)).toHaveValue(TEXT),
-    actual: () => expect(essay(page)).toHaveValue(''),
-  });
+  await expect(essay(page)).toHaveValue(TEXT);
 });
 
-test('TC-45 listening cannot be submitted with no answers', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-09' } }, async ({ page }) => {
+test('TC-45 listening cannot be submitted with no answers', async ({ page }) => {
   await page.goto('/listening/0');
   const submit = page.getByRole('button', { name: 'Nộp bài' });
-  await knownBug('BUG-09', {
-    expected: () => expect(submit).toBeDisabled(),
-    actual: () => expect(submit).toBeEnabled(),
-  });
+  await expect(submit).toBeDisabled(); // BUG-09
 });
 
 test('TC-46 grammar mistake is explained and saved', async ({ page }) => {
@@ -56,13 +49,10 @@ test('TC-52 notebook finds an English word', async ({ page }) => {
   await expect(page.getByText('muôi, vá múc canh')).toBeVisible();
 });
 
-test('TC-53 notebook finds its own Vietnamese example', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-11' } }, async ({ page }) => {
+test('TC-53 notebook finds its own Vietnamese example', async ({ page }) => {
   await page.goto('/notebook');
   await search(page).fill('cái muôi');
-  await knownBug('BUG-11', {
-    expected: () => expect(page.getByText('muôi, vá múc canh')).toBeVisible(),
-    actual: () => expect(page.getByText(/Chưa có .cái muôi./)).toBeVisible(),
-  });
+  await expect(page.getByText('muôi, vá múc canh')).toBeVisible(); // BUG-11
 });
 
 async function saveOwnWord(page) {
@@ -73,29 +63,56 @@ async function saveOwnWord(page) {
 
 const myWords = (page, count) => page.getByRole('tab', { name: `Sổ của tôi (${count})` });
 
-test('TC-57 the same word cannot be saved twice', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-12' } }, async ({ page }) => {
+test('TC-57 the same word cannot be saved twice', async ({ page }) => {
   await page.goto('/notebook');
-  // Start with a dictionary word, because an own word crashes an empty notebook (BUG-24)
-  await search(page).fill('ladle');
-  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await saveOwnWord(page);
   await expect(myWords(page, 1)).toBeVisible();
+  await expect(page.getByText('Từ bạn tự thêm')).toBeVisible();
 
+  await page.getByText('Tự thêm từ của bạn').click();
   await saveOwnWord(page);
-  await expect(myWords(page, 2)).toBeVisible();
-  await saveOwnWord(page);
+  await expect(page.getByText('đã có trong Sổ của tôi')).toBeVisible(); // BUG-12
   await waitForSaved(page);
-  await knownBug('BUG-12', {
-    expected: () => expect(myWords(page, 2)).toBeVisible(),
-    actual: () => expect(myWords(page, 3)).toBeVisible(),
-  });
+  await expect(myWords(page, 1)).toBeVisible();
 });
 
-test('TC-87 a new user can add their own first word', { tag: '@known-bug', annotation: { type: 'bug', description: 'BUG-24' } }, async ({ page }) => {
+test('TC-87 a new user can add their own first word', async ({ page }) => {
   await page.goto('/notebook');
   await expect(myWords(page, 0)).toBeVisible();
   await saveOwnWord(page);
-  await knownBug('BUG-24', {
-    expected: () => expect(myWords(page, 1)).toBeVisible(),
-    actual: () => expect(page.getByText('Application error')).toBeVisible(),
-  });
+  await expect(myWords(page, 1)).toBeVisible(); // BUG-24: the whole app crashed here
+});
+
+test('TC-56 the search is cleared when the notebook tab changes', async ({ page }) => {
+  await page.goto('/notebook');
+  await saveOwnWord(page);
+  await search(page).fill('zzz');
+  await myWords(page, 1).click();
+  await expect(search(page)).toHaveValue('');
+  await expect(page.getByText('qtestword', { exact: true })).toBeVisible();
+});
+
+test('TC-85 a part of the mock test shows its right answers after submitting', async ({ page }) => {
+  await page.goto('/tests/mock');
+  await page.getByRole('button', { name: /^Listening/ }).click();
+  await page.getByRole('textbox').first().fill('zzz'); // one wrong answer
+  await expect(page.getByRole('tab', { name: 'Part 1 · 1/10' })).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Nộp bài' }).click();
+  await expect(page.getByRole('heading', { name: 'Kết quả: 0/40' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Part 1 · 0/10' })).toBeVisible();
+});
+
+test('TC-86 mock writing explains when it can be submitted', async ({ page }) => {
+  await page.goto('/tests/mock');
+  await page.getByRole('button', { name: /^Writing/ }).click();
+  const submit = page.getByRole('button', { name: 'Nộp bài Writing' });
+  const hint = page.getByText('Viết ít nhất 20 từ');
+  const task1 = page.getByRole('textbox', { name: 'Bài viết Task 1' });
+  await task1.fill(Array(19).fill('word').join(' '));
+  await expect(submit).toBeDisabled();
+  await expect(hint).toBeVisible();
+  await task1.fill(Array(20).fill('word').join(' '));
+  await expect(submit).toBeEnabled();
+  await expect(hint).toBeHidden();
 });
