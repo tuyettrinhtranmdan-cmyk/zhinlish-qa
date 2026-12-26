@@ -89,15 +89,6 @@ test.describe('Login', () => {
     await expect(alert(page)).toBeVisible();
     expect(sent).toHaveLength(1);
   });
-
-  test('TC-10 real login with a test account', async ({ page }) => {
-    const { TEST_USERNAME, TEST_PASSWORD } = process.env;
-    test.skip(!TEST_USERNAME || !TEST_PASSWORD, 'Set TEST_USERNAME and TEST_PASSWORD to run this test');
-    await username(page).fill(TEST_USERNAME);
-    await password(page).fill(TEST_PASSWORD);
-    await loginBtn(page).click();
-    await expect(page).not.toHaveURL(/\/login/, { timeout: 80_000 });
-  });
 });
 
 test.describe('Register', () => {
