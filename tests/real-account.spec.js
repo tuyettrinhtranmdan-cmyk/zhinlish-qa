@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
-const { API, username, password } = require('./helpers');
+const { API } = require('./helpers');
 
-// These tests use a real test account. They only read its progress.
+// These tests use a real test account. They do not change its learning progress.
 // The password is never typed with fill() and nothing is traced, so it cannot appear in the HTML report.
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 const { TEST_USERNAME, TEST_PASSWORD } = process.env;
@@ -20,21 +20,25 @@ const count = (state) => ({
   history: (state.history || []).length,
 });
 
-test('TC-10 real login with a test account', async ({ page }) => {
-  await page.goto('/login');
-  test.skip(!TEST_USERNAME || !TEST_PASSWORD, 'Set TEST_USERNAME and TEST_PASSWORD to run this test');
-  // Set without fill(): fill() would write the value in the HTML report
-  for (const [box, value] of [[username(page), TEST_USERNAME], [password(page), TEST_PASSWORD]]) {
+// Set without fill(): fill() would write the value in the HTML report
+async function logIn(page) {
+  for (const [box, value] of [[page.locator('#username'), TEST_USERNAME], [page.locator('#password'), TEST_PASSWORD]]) {
     await box.evaluate((el, v) => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, value);
   }
-  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await page.locator('form button.primary').click();
   await expect(page).not.toHaveURL(/\/login/, { timeout: 80_000 });
+}
+
+test('TC-10 real login with a test account', async ({ page }) => {
+  test.skip(!TEST_USERNAME || !TEST_PASSWORD, 'Set TEST_USERNAME and TEST_PASSWORD to run this test');
+  await page.goto('/login');
+  await logIn(page);
 });
 
-test.describe('Real account: errors while the app opens (BUG-32)', () => {
+test.describe('Real account: errors (BUG-32) and first login in another language (BUG-29)', () => {
   test.skip(!TEST_USERNAME || !TEST_PASSWORD, 'Set TEST_USERNAME and TEST_PASSWORD to run these tests');
   let token;
   let before;
@@ -70,5 +74,23 @@ test.describe('Real account: errors while the app opens (BUG-32)', () => {
         expect(await readState()).toEqual(before);
       });
     }
+  }
+
+  // Every Playwright test starts in a new, empty browser context
+  for (const [lang, name, target] of [['en', 'English', /^Target band/], ['ko', '한국어', /^목표 밴드/]]) {
+    test(`TC-107 first login in a new browser with ${name} keeps the goal`, async ({ page }) => {
+      await page.goto('/login');
+      expect(await page.evaluate(() => localStorage.getItem('bloom-state'))).toBeNull();
+      await page.getByRole('button', { name }).click();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+
+      await logIn(page);
+      await expect(page).not.toHaveURL(/\/onboarding/);
+      await page.waitForResponse((r) => r.url().endsWith('/state') && r.request().method() === 'PUT', { timeout: 15_000 }).catch(() => {}); // the language is saved if it changed
+      await page.goto('/settings');
+      await expect(page.getByRole('button', { name: target })).toContainText(Number(before.target).toFixed(1));
+      await expect(page).toHaveURL(/\/settings/);
+      expect(await readState()).toEqual(before);
+    });
   }
 });
