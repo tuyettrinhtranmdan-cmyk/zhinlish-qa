@@ -7,9 +7,11 @@ Manual and automated testing of [Zhinlish](https://bloomenglish.vercel.app), an 
 | | |
 |---|---|
 | **Live demo** | https://bloomenglish.vercel.app (click "Dùng thử ngay" to try it without an account) |
+| **Case studies** | [Three bugs from report to retest](case-studies/README.md) |
+| **Work with AI** | [Roles, steps and rules](ai-workflow.md) |
 | **Test plan** | [Scope, approach, risks and exit criteria](test-plan/README.md) |
 | **Test cases** | [164 cases, 71 with screenshots](test-cases/README.md) ([Excel](test-cases/Zhinlish_Test_Cases.xlsx)) |
-| **Automation** | [65 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
+| **Automation** | [89 Playwright tests](tests) in Chromium, run by GitHub Actions on every push |
 | **Bug reports** | [29 bugs](bug-reports/README.md) |
 | **Test results** | [Test report](test-report/README.md); latest HTML report in the [playwright-report branch](../../tree/playwright-report) |
 
@@ -19,11 +21,13 @@ The demo runs on a free server, so the first page can take about a minute.
 
 | Group | Tests |
 |---|---|
-| Regular checks | 64 |
-| Real login, needs a test account | 1 |
-| **Total** | **65** |
+| Regular checks | 82 |
+| Real login, needs a test account | 7 |
+| **Total** | **89** |
 
-The 65 tests cover **53 of 93 functional test cases (57%)**, and 27 of 46 high-priority ones (59%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code.
+**Latest result on the live site, 26 Dec 2026:** 89 passed, 0 failed, 0 skipped ([run](https://github.com/tuyettrinhtranmdan-cmyk/zhinlish-qa/actions/runs/51908706820)).
+
+65 of the 89 tests cover **53 of 93 functional test cases (57%)**, and 27 of 46 high-priority ones (59%). The 71 UI cases are checked by hand. This is coverage of test cases, not of code. The other 24 tests (TC-95 to TC-111) came with later changes and are not in the test case list yet.
 
 <details><summary>Automated cases by area</summary>
 
@@ -58,7 +62,7 @@ npm run report
 
 To open the latest report from GitHub, download the [playwright-report branch](../../archive/refs/heads/playwright-report.zip) and open `index.html`.
 
-To include the real login test, set `TEST_USERNAME` and `TEST_PASSWORD` first.
+To include the 7 tests with a real login, set `TEST_USERNAME` and `TEST_PASSWORD` first.
 
 ## How the tests work
 
@@ -69,4 +73,4 @@ To include the real login test, set `TEST_USERNAME` and `TEST_PASSWORD` first.
 - The [summary reporter](reporters/summary.js) counts passed, flaky and known-bug tests in separate rows.
 - There are no fixed waits. Tests wait for a result on the page, or until the app stops writing to the browser storage.
 
-AI tools (Claude, ChatGPT) helped build the app and draft these tests.
+AI tools (Claude, ChatGPT) helped build the app and draft these tests and documents. See [how I work with AI](ai-workflow.md).

@@ -42,7 +42,9 @@ Round 2 repeated every failed case and all automated tests. Manual cases that pa
 
 ## Automation
 
-**Result on the live site, 25 Dec 2026:** 64 passed, 0 flaky, 0 failed, 1 skipped (TC-10 needs a test account).
+**Latest result on the live site, 26 Dec 2026:** 89 passed, 0 flaky, 0 failed, 0 skipped ([run](https://github.com/tuyettrinhtranmdan-cmyk/zhinlish-qa/actions/runs/51908706820)). The 24 newer tests (TC-95 to TC-111) are not in the table above.
+
+**Result of round 3, 25 Dec 2026:** 64 passed, 0 flaky, 0 failed, 1 skipped (TC-10 needs a test account).
 
 ![HTML report of the run](playwright-report.png)
 
@@ -94,4 +96,4 @@ In round 1, eight tests watched open bugs with the `@known-bug` tag. After the f
 - Firefox, Android and most screens on an iPhone
 - The admin tools, load testing and security testing
 
-TC-10 is automated, but it needs a test account. Ten cases (TC-03 to TC-07, TC-09, TC-16, TC-17, TC-33 and TC-34) were run only by Playwright.
+TC-10 is automated and needs a test account. It passed in the run of 26 Dec 2026, after the table above was made. Ten cases (TC-03 to TC-07, TC-09, TC-16, TC-17, TC-33 and TC-34) were run only by Playwright.

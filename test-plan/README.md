@@ -28,7 +28,7 @@
 |---|---|---|
 | Functional | 93 cases: normal use, wrong input, limits | [Test cases](../test-cases/README.md#functional-cases) |
 | UI | 71 cases, one for each screen, with a screenshot | [UI cases](../test-cases/README.md#ui-cases) |
-| Automation | 65 Playwright tests for login, access, accounts, guest mode, menus and main features | [Tests](../tests) |
+| Automation | 89 Playwright tests for login, access, accounts, guest mode, menus and main features | [Tests](../tests) |
 
 Techniques: boundary values (username and password length), error guessing (reload, empty answers, same word twice), and checks of each open bug after a change.
 
